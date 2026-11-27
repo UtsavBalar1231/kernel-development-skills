@@ -10,8 +10,9 @@ replacement API, so check it against the tree you are working in: on an older
 tree the old API may still be the only option. Rules marked [heuristic] can
 fire on correct code and need a human look before changing anything.
 
-Path-scoped rules (legacy GPIO, raw ioremap) only apply when the scanned path
-contains `drivers/`, so run from the kernel root or pass tree-relative paths.
+Path-scoped rules (legacy GPIO, raw ioremap) only apply under `drivers/`. Paths
+are reported relative to the git root when the file is inside a git work tree,
+so the rules apply from any directory of a kernel checkout.
 """
 
 from __future__ import annotations
@@ -29,10 +30,12 @@ C_SUFFIXES = {".c", ".h"}
 PATCH_SUFFIXES = {".diff", ".patch", ".mbx"}
 SKIP_DIR_PARTS = {".git", ".agents", ".claude", ".codex-plugin", ".claude-plugin", "assets"}
 DRIVER_PATHS = ("drivers/",)
+# More untracked files than this means build output or an unpacked SDK, not the change.
+MAX_UNTRACKED = 200
 
 EPILOG = """\
 examples:
-  check_kernel_api_patterns.py                      # files in the unstaged and staged diff
+  check_kernel_api_patterns.py                      # unstaged, staged and untracked files
   check_kernel_api_patterns.py --against HEAD~3     # files changed since HEAD~3
   check_kernel_api_patterns.py drivers/hwmon/foo.c --json
   check_kernel_api_patterns.py 0001-foo.patch       # lines a patch or b4 .mbx adds
@@ -117,10 +120,11 @@ LINE_RULES = (
         re.compile(
             r"\b(?:gpio_request(?:_one)?|gpio_free|gpio_direction_(?:input|output)|"
             r"gpio_[gs]et_value(?:_cansleep)?|gpio_to_irq|devm_gpio_request(?:_one)?|"
-            r"of_get_named_gpio)\s*\(|#include\s*<linux/(?:of_gpio|gpio)\.h>"
+            r"of_get_named_gpio)\s*\(|#include\s*<linux/(?:of_gpio|gpio|gpio/legacy)\.h>"
         ),
-        "legacy integer GPIO API needs CONFIG_GPIOLIB_LEGACY since v6.17 and "
-        "<linux/of_gpio.h> was removed in v7.1; use devm_gpiod_get*() from <linux/gpio/consumer.h>",
+        "legacy integer GPIO API: needs CONFIG_GPIOLIB_LEGACY since v6.17 and lives in "
+        "<linux/gpio/legacy.h> since v7.2; <linux/of_gpio.h> and of_get_named_gpio() were "
+        "removed in v7.1; use devm_gpiod_get*() from <linux/gpio/consumer.h>",
         path_prefixes=DRIVER_PATHS,
     ),
     LineRule(
@@ -149,7 +153,8 @@ LINE_RULES = (
     LineRule(
         "hrtimer-init",
         re.compile(r"\bhrtimer_init(?:_on_stack|_sleeper_on_stack)?\s*\("),
-        "use hrtimer_setup*() (since v6.13; hrtimer_init*() removed in v6.15)",
+        "use hrtimer_setup*() (since v6.13); the on-stack hrtimer_init variants were removed "
+        "in v6.13 and hrtimer_init() in v6.15",
     ),
     LineRule(
         "remove-new",
@@ -217,15 +222,59 @@ LINE_RULES = (
         re.compile(
             r"=\s*k[mz]alloc\(\s*sizeof\(\s*\*"
             r"|=\s*k(?:malloc_array|calloc)\(\s*[^,]+,\s*sizeof\(\s*\*"
+            r"|=\s*devm_k[mz]alloc\(\s*[^,]+,\s*sizeof\(\s*\*"
+            r"|=\s*devm_k(?:malloc_array|calloc)\(\s*[^,]+,\s*[^,]+,\s*sizeof\(\s*\*"
         ),
-        "on v7.0+ trees prefer the type-aware k[mz]alloc_obj[s]() helpers; there is no devm "
-        "variant, and older trees should keep this form",
+        "prefer the type-aware helpers where the tree has them: k[mz]alloc_obj[s]() since "
+        "v7.0, devm_k[mz]alloc_obj[s]() since v7.4; older trees keep this form",
         heuristic=True,
     ),
     LineRule(
         "alloc-mul",
-        re.compile(r"\bk[mz]alloc\([^;]*(?:\*\s*sizeof\b|\bsizeof\s*\([^)]*\)\s*\*)"),
-        "open-coded size multiplication can overflow; use kmalloc_array(), kcalloc() or struct_size()",
+        re.compile(r"\b(?:devm_)?k[mz]alloc\([^;]*(?:\*\s*sizeof\b|\bsizeof\s*\([^)]*\)\s*\*)"),
+        "open-coded size multiplication can overflow; use k[mz]alloc_objs() or "
+        "k[mz]alloc_flex() (since v7.0, devm_ forms since v7.4), or kmalloc_array(), kcalloc() "
+        "and struct_size() on older trees",
+    ),
+    LineRule(
+        "platform-remove-int",
+        re.compile(r"\bint\s+\w*remove\w*\s*\(\s*struct\s+platform_device\s*\*"),
+        "platform .remove returns void since v6.11, so an error cannot be returned; on older "
+        "trees the return value is ignored anyway",
+        heuristic=True,
+    ),
+    LineRule(
+        "pm-runtime-get-sync",
+        re.compile(r"\bpm_runtime_get_sync\s*\("),
+        "pm_runtime_get_sync() keeps the usage count raised when it fails; use "
+        "pm_runtime_resume_and_get() (since v5.10) or put on every error path",
+        heuristic=True,
+    ),
+    LineRule(
+        "no-llseek",
+        re.compile(r"\bno_llseek\b"),
+        "no_llseek was removed in v6.12; leave .llseek unset",
+    ),
+    LineRule(
+        "class-create-owner",
+        re.compile(r"\bclass_create\s*\(\s*THIS_MODULE\b"),
+        "class_create() takes only the name since v6.4; drop the THIS_MODULE argument",
+    ),
+    LineRule(
+        "asm-unaligned",
+        re.compile(r"#\s*include\s*<asm/unaligned\.h>"),
+        "<asm/unaligned.h> moved to <linux/unaligned.h> in v6.12",
+    ),
+    LineRule(
+        "pwm-apply-state",
+        re.compile(r"\bpwm_apply_state\s*\("),
+        "renamed to pwm_apply_might_sleep() in v6.8 (pwm_apply_atomic() from atomic context); "
+        "the old name was removed in v6.11",
+    ),
+    LineRule(
+        "strtobool",
+        re.compile(r"\bstrtobool\s*\("),
+        "strtobool() was removed in v6.7; use kstrtobool()",
     ),
     LineRule(
         "regcache-legacy",
@@ -292,7 +341,7 @@ def line_of(text: str, index: int) -> int:
 
 
 ALLOC_WQ_RE = re.compile(r"\balloc_workqueue\s*\(")
-WQ_PLACEMENT_RE = re.compile(r"\bWQ_(?:PERCPU|UNBOUND|BH)\b")
+WQ_PLACEMENT_RE = re.compile(r"\bWQ_(?:PERCPU|UNBOUND)\b")
 DEVM_IRQ_RE = re.compile(r"\bdevm_request_(?:threaded_|any_context_)?irq\s*\(")
 DEVM_IRQ_ASSIGN_RE = re.compile(r"\b([A-Za-z_]\w*)\s*=\s*devm_request_(?:threaded_|any_context_)?irq\s*\(")
 DEV_ERR_PROBE_RE = re.compile(r"\bdev_err_probe\s*\(")
@@ -323,8 +372,8 @@ CODE_RULES = (
     CodeRule(
         "workqueue-placement",
         find_wq_without_placement,
-        "alloc_workqueue() without WQ_PERCPU, WQ_UNBOUND or WQ_BH; pass one explicitly "
-        "(WQ_PERCPU exists since v6.17 and omitting both WARNs since v7.2)",
+        "alloc_workqueue() without WQ_PERCPU or WQ_UNBOUND; pass one explicitly, also next to "
+        "WQ_BH (WQ_PERCPU exists since v6.17 and omitting both WARNs since v7.2)",
         heuristic=True,
     ),
     CodeRule(
@@ -344,16 +393,32 @@ def git_revision(value: str) -> str:
     return value
 
 
-def git_changed_paths(against: Optional[str] = None) -> list[str]:
+def git_toplevel() -> Optional[Path]:
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"], check=True, text=True, capture_output=True
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return Path(result.stdout.strip())
+
+
+def git_changed_paths(top: Optional[Path], against: Optional[str] = None) -> list[str]:
+    """Changed and untracked paths, relative to the git root whatever the cwd is."""
+    if top is None:
+        print("warning: not inside a git work tree; pass paths explicitly", file=sys.stderr)
+        return []
+    git = ["git", "-C", str(top)]
     if against:
-        commands: tuple[tuple[str, ...], ...] = (
-            ("git", "diff", against, "--name-only", "--diff-filter=ACMRT"),
-        )
+        commands = [git + ["diff", against, "--name-only", "--diff-filter=ACMRT"]]
     else:
-        commands = (
-            ("git", "diff", "--name-only", "--diff-filter=ACMRT"),
-            ("git", "diff", "--cached", "--name-only", "--diff-filter=ACMRT"),
-        )
+        commands = [
+            git + ["diff", "--name-only", "--diff-filter=ACMRT"],
+            git + ["diff", "--cached", "--name-only", "--diff-filter=ACMRT"],
+        ]
+    # A new file is untracked until `git add`, so the diff alone misses it.
+    untracked = git + ["ls-files", "--others", "--exclude-standard"]
+    commands.append(untracked)
     paths: list[str] = []
     seen: set[str] = set()
     for command in commands:
@@ -363,9 +428,16 @@ def git_changed_paths(against: Optional[str] = None) -> list[str]:
             detail = getattr(error, "stderr", "") or str(error)
             print(f"warning: {' '.join(command)} failed: {detail.strip()}", file=sys.stderr)
             continue
-        for line in result.stdout.splitlines():
-            path = line.strip()
-            if path and path not in seen:
+        found = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+        if command is untracked and len(found) > MAX_UNTRACKED:
+            print(
+                f"note: ignoring {len(found)} untracked files (more than {MAX_UNTRACKED}); "
+                "pass the paths you changed explicitly",
+                file=sys.stderr,
+            )
+            continue
+        for path in found:
+            if path not in seen:
                 seen.add(path)
                 paths.append(path)
     return paths
@@ -397,11 +469,19 @@ def applies(path_prefixes: tuple[str, ...], normalized_path: str) -> bool:
     )
 
 
-def scan_file(path: Path) -> list[Finding]:
+def tree_relative(path: Path, top: Optional[Path]) -> str:
+    """Name a file relative to the git root, so path-scoped rules work from any cwd."""
+    if top is not None:
+        try:
+            return path.resolve().relative_to(top.resolve()).as_posix()
+        except ValueError:
+            pass
     normalized_path = path.as_posix()
-    if normalized_path.startswith("./"):
-        normalized_path = normalized_path[2:]
-    return scan_text(path.read_text(encoding="utf-8", errors="replace"), normalized_path)
+    return normalized_path[2:] if normalized_path.startswith("./") else normalized_path
+
+
+def scan_file(path: Path, top: Optional[Path] = None) -> list[Finding]:
+    return scan_text(path.read_text(encoding="utf-8", errors="replace"), tree_relative(path, top))
 
 
 def scan_text(raw: str, normalized_path: str) -> list[Finding]:
@@ -503,7 +583,7 @@ def main() -> int:
         "--against",
         metavar="REV",
         type=git_revision,
-        help="scan files changed since REV (e.g. HEAD~1, origin/master) instead of the working tree diff",
+        help="scan files changed since REV (e.g. HEAD~1, origin/master) plus untracked files",
     )
     parser.add_argument("--strict", action="store_true", help="exit 1 when any finding is reported")
     parser.add_argument("--json", action="store_true", help="print findings as a JSON list on stdout")
@@ -519,9 +599,11 @@ def main() -> int:
             )
         return 2
 
-    raw_paths = args.paths or git_changed_paths(args.against)
+    top = git_toplevel()
+    # git reports paths relative to its root; anchor them there so any cwd works.
+    raw_paths = args.paths or [str(top / path) for path in git_changed_paths(top, args.against)]
     paths = expand_paths(raw_paths)
-    findings = [finding for path in paths for finding in scan_file(path)]
+    findings = [finding for path in paths for finding in scan_file(path, top)]
     scanned = len(paths)
     for raw in args.paths:
         if Path(raw).is_file() and Path(raw).suffix in PATCH_SUFFIXES:

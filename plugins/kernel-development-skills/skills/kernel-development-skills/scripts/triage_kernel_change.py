@@ -2,9 +2,9 @@
 """Print a path-based checklist (references to read, checks to run) for a kernel change.
 
 The output is a Markdown checklist, not a verdict. Changed paths come from the
-unstaged and staged git diff unless you pass paths or --against REV. Commands
-are upstream `make` targets; if the tree documents its own build wrapper, run
-the equivalent targets through that wrapper instead.
+unstaged and staged git diff plus untracked files, unless you pass paths or
+--against REV. Commands are upstream `make` targets; if the tree documents its
+own build wrapper, run the equivalent targets through that wrapper instead.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 
 EPILOG = """\
 examples:
-  triage_kernel_change.py                        # unstaged and staged diff
+  triage_kernel_change.py                        # unstaged, staged and untracked files
   triage_kernel_change.py --against origin/master
   triage_kernel_change.py drivers/hwmon/foo.c Documentation/devicetree/bindings/hwmon/acme,foo.yaml
 
@@ -35,6 +35,47 @@ DTS_RE = re.compile(r"^arch/([^/]+)/boot/dts/(.+)\.(dts|dtsi|dtso)$")
 THERMAL_RE = re.compile(r"(?:^|[/_-])(?:thermal|cooling|hwmon|fan)(?:[/_.-]|$)")
 # Build wrappers that vendor, Android and BSP kernel trees commonly ship.
 WRAPPER_CANDIDATES = ("build.sh", "build/build.sh", "tools/bazel", "build/kernel/kleaf")
+# SDK and Android checkouts keep the wrapper above the kernel's own git root.
+WRAPPER_LEVELS_ABOVE_GIT_ROOT = 3
+# More untracked files than this means build output or an unpacked SDK, not the change.
+MAX_UNTRACKED = 200
+MAX_PATHS = 40
+# Code built for the host or for userspace; kernel object targets do not apply.
+NOT_KERNEL_OBJECTS = ("tools/", "scripts/", "Documentation/", "usr/")
+# Longest prefix wins; a target is suggested only if the tree has that suite's Makefile.
+SELFTEST_TARGETS = (
+    ("arch/arm64/", "arm64"),
+    ("arch/powerpc/", "powerpc"),
+    ("arch/riscv/", "riscv"),
+    ("arch/x86/", "x86"),
+    ("arch/x86/kvm/", "kvm"),
+    ("arch/arm64/kvm/", "kvm"),
+    ("drivers/gpio/", "gpio"),
+    ("drivers/hid/", "hid"),
+    ("drivers/iommu/", "iommu"),
+    ("drivers/net/", "drivers/net"),
+    ("drivers/ptp/", "ptp"),
+    ("drivers/rtc/", "rtc"),
+    ("drivers/watchdog/", "watchdog"),
+    ("fs/proc/", "proc"),
+    ("ipc/", "ipc"),
+    ("kernel/bpf/", "bpf"),
+    ("kernel/cgroup/", "cgroup"),
+    ("kernel/futex/", "futex"),
+    ("kernel/livepatch/", "livepatch"),
+    ("kernel/locking/", "locking"),
+    ("kernel/sched/", "sched"),
+    ("kernel/sched/ext", "sched_ext"),
+    ("kernel/time/", "timers"),
+    ("kernel/trace/", "ftrace"),
+    ("mm/", "mm"),
+    ("mm/damon/", "damon"),
+    ("net/", "net"),
+    ("net/sched/", "tc-testing"),
+    ("security/landlock/", "landlock"),
+    ("sound/", "alsa"),
+    ("virt/kvm/", "kvm"),
+)
 
 
 @dataclass
@@ -53,14 +94,32 @@ def git_revision(value: str) -> str:
     return value
 
 
-def git_changed_paths(against: Optional[str] = None) -> list[str]:
+def git_toplevel() -> Optional[Path]:
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"], check=True, text=True, capture_output=True
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return Path(result.stdout.strip())
+
+
+def git_changed_paths(top: Optional[Path], against: Optional[str] = None) -> list[str]:
+    """Changed and untracked paths, relative to the git root whatever the cwd is."""
+    if top is None:
+        print("warning: not inside a git work tree; pass paths explicitly", file=sys.stderr)
+        return []
+    git = ["git", "-C", str(top)]
     if against:
-        commands = [["git", "diff", against, "--name-only", "--diff-filter=ACMRT"]]
+        commands = [git + ["diff", against, "--name-only", "--diff-filter=ACMRT"]]
     else:
         commands = [
-            ["git", "diff", "--name-only", "--diff-filter=ACMRT"],
-            ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMRT"],
+            git + ["diff", "--name-only", "--diff-filter=ACMRT"],
+            git + ["diff", "--cached", "--name-only", "--diff-filter=ACMRT"],
         ]
+    # A new file is untracked until `git add`, so the diff alone misses it.
+    untracked = git + ["ls-files", "--others", "--exclude-standard"]
+    commands.append(untracked)
     paths: list[str] = []
     seen: set[str] = set()
     for command in commands:
@@ -70,9 +129,16 @@ def git_changed_paths(against: Optional[str] = None) -> list[str]:
             detail = getattr(error, "stderr", "") or str(error)
             print(f"warning: {' '.join(command)} failed: {detail.strip()}", file=sys.stderr)
             continue
-        for line in result.stdout.splitlines():
-            path = line.strip()
-            if path and path not in seen:
+        found = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+        if command is untracked and len(found) > MAX_UNTRACKED:
+            print(
+                f"note: ignoring {len(found)} untracked files (more than {MAX_UNTRACKED}); "
+                "pass the paths you changed explicitly",
+                file=sys.stderr,
+            )
+            continue
+        for path in found:
+            if path not in seen:
                 seen.add(path)
                 paths.append(path)
     return paths
@@ -84,15 +150,30 @@ def add_unique(items: list[str], value: str) -> None:
 
 
 def find_build_wrapper() -> Optional[str]:
-    """Look for a build wrapper from the cwd upward, stopping at the git root."""
+    """Look for a build wrapper from the cwd up to a few levels above the git root.
+
+    An SDK or Android manifest checkout keeps its wrapper beside the kernel
+    directory, not inside the kernel's git repository. The search stops at a
+    `.repo` manifest root and never looks in the home directory or above it.
+    """
     cwd = Path.cwd()
+    home = Path.home()
+    above_git_root: Optional[int] = None
     for directory in [cwd, *cwd.parents]:
-        for candidate in WRAPPER_CANDIDATES:
-            if (directory / candidate).exists():
-                found = directory / candidate
-                return f"./{found.relative_to(cwd)}" if directory == cwd else str(found)
-        if (directory / ".git").exists():
+        if directory == home or directory == directory.parent:
             break
+        for candidate in WRAPPER_CANDIDATES:
+            found = directory / candidate
+            if found.exists():
+                return f"./{found.relative_to(cwd)}" if directory == cwd else str(found)
+        if (directory / ".repo").exists():
+            break
+        if above_git_root is not None:
+            above_git_root += 1
+            if above_git_root >= WRAPPER_LEVELS_ABOVE_GIT_ROOT:
+                break
+        elif (directory / ".git").exists():
+            above_git_root = 0
     return None
 
 
@@ -111,7 +192,16 @@ COMMON_CHECKS = (
 )
 
 
-def classify(raw_path: str) -> Triage:
+def selftest_target(path: str, tree: Optional[Path]) -> Optional[str]:
+    """The kselftest TARGETS value for a path, if this tree ships that suite."""
+    matches = [(prefix, target) for prefix, target in SELFTEST_TARGETS if path.startswith(prefix)]
+    if not matches or tree is None:
+        return None
+    target = max(matches, key=lambda item: len(item[0]))[1]
+    return target if (tree / "tools/testing/selftests" / target / "Makefile").is_file() else None
+
+
+def classify(raw_path: str, tree: Optional[Path] = None) -> Triage:
     path = PurePosixPath(raw_path.replace("\\", "/")).as_posix()
     name = PurePosixPath(path).name
     lowered = path.lower()
@@ -143,7 +233,19 @@ def classify(raw_path: str) -> Triage:
         if suffix == "dts":
             add_unique(checks, run(f"make ARCH={arch} CHECK_DTBS=y {stem}.dtb"))
         elif suffix == "dtso":
-            add_unique(checks, run(f"make ARCH={arch} CHECK_DTBS=y {stem}.dtbo"))
+            add_unique(
+                checks,
+                run(
+                    f"make ARCH={arch} CHECK_DTBS=y <vendor>/<base-with-overlay>.dtb",
+                    "the composite DTB that applies this overlay",
+                ),
+            )
+            add_unique(
+                notes,
+                "A lone .dtbo is never schema-checked. Apply it to a base in the dts Makefile "
+                "(`<name>-dtbs := <base>.dtb <overlay>.dtbo`, then `dtb-y += <name>.dtb`) and "
+                "check that composite .dtb.",
+            )
         else:
             add_unique(checks, run(f"make ARCH={arch} CHECK_DTBS=y <vendor>/<board>.dtb", "each board including it"))
             add_unique(
@@ -166,6 +268,25 @@ def classify(raw_path: str) -> Triage:
         add_unique(
             notes,
             "Review API choice, resource lifetime, devm use, PM, locking, IRQ context, DMA, and error paths.",
+        )
+
+    if path.endswith(".c") and not triage.kinds and not path.startswith(NOT_KERNEL_OBJECTS):
+        triage.kinds.append("kernel C code")
+        refs.update({"review.md", "testing.md"})
+        add_unique(checks, run(f"make W=1 {object_target(path)}"))
+        add_unique(checks, run(f"make C=1 {object_target(path)}", "sparse"))
+
+    suite = selftest_target(path, tree)
+    if suite and path.endswith((".c", ".h")):
+        refs.add("testing.md")
+        # The selftests Makefile skips these two unless SKIP_TARGETS is overridden.
+        skip = " SKIP_TARGETS=" if suite in ("bpf", "sched_ext") else ""
+        add_unique(
+            checks,
+            run(
+                f"make headers && make -C tools/testing/selftests TARGETS={suite}{skip} run_tests",
+                "on a kernel built from this tree",
+            ),
         )
 
     if path.startswith("include/linux/"):
@@ -255,25 +376,29 @@ def classify(raw_path: str) -> Triage:
     return triage
 
 
-def render(paths: list[str], wrapper: Optional[str]) -> str:
+def render(paths: list[str], wrapper: Optional[str], tree: Optional[Path] = None) -> str:
     lines = ["# Kernel change triage", ""]
     if not paths:
         lines.append("No changed paths were found. Pass paths explicitly or use --against REV.")
         return "\n".join(lines) + "\n"
 
-    lines.append("Read the nearest repo guidance (MAINTAINERS entry, subsystem maintainer docs) first.")
+    lines.append(
+        "Read the subsystem's rules first: `scripts/get_maintainer.pl --sections -f <path>` prints "
+        "the MAINTAINERS entry, and its P: line names the subsystem profile."
+    )
     lines.append("Before sending any change, read `patches.md` and run:")
     lines.extend(f"- {check}" for check in COMMON_CHECKS)
     lines.append("")
     if wrapper:
         lines.append(
-            f"This tree ships a build wrapper (`{wrapper}`): read its usage and run the checks "
-            "below through it instead of plain `make`."
+            f"This tree has a build wrapper (`{wrapper}`): read its usage and run the checks "
+            "below through it instead of plain `make`. `tree.md` and `downstream.md` cover "
+            "product and vendor trees."
         )
     lines.append("References are files under the skill's `references/` directory.")
     lines.append("")
-    for raw_path in paths:
-        triage = classify(raw_path)
+    for raw_path in paths[:MAX_PATHS]:
+        triage = classify(raw_path, tree)
         normalized = PurePosixPath(raw_path.replace("\\", "/")).as_posix()
         lines.append(f"## `{normalized}`")
         lines.append("")
@@ -289,6 +414,16 @@ def render(paths: list[str], wrapper: Optional[str]) -> str:
                 lines.append(f"- {title}:")
                 lines.extend(f"  - {item}" for item in items)
         lines.append("")
+    rest = paths[MAX_PATHS:]
+    if rest:
+        by_top: dict[str, int] = {}
+        for raw_path in rest:
+            top = PurePosixPath(raw_path.replace("\\", "/")).parts[0]
+            by_top[top] = by_top.get(top, 0) + 1
+        summary = ", ".join(f"{top} ({count})" for top, count in sorted(by_top.items()))
+        lines.append(f"{len(rest)} more paths not shown: {summary}.")
+        lines.append("Pass the paths you care about explicitly, or narrow --against.")
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -303,11 +438,12 @@ def main() -> int:
         "--against",
         metavar="REV",
         type=git_revision,
-        help="use files changed since REV (e.g. HEAD~1, origin/master) instead of the working tree diff",
+        help="use files changed since REV (e.g. HEAD~1, origin/master) plus untracked files",
     )
     args = parser.parse_args()
-    paths = args.paths or git_changed_paths(args.against)
-    print(render(paths, find_build_wrapper()))
+    top = git_toplevel()
+    paths = args.paths or git_changed_paths(top, args.against)
+    print(render(paths, find_build_wrapper(), top or Path.cwd()))
     return 0
 
 

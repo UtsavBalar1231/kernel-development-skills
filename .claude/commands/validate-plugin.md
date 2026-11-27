@@ -6,13 +6,15 @@ Run each block from the repository root and report every command with its exit c
 
 ```bash
 P=plugins/kernel-development-skills; S=$P/skills/kernel-development-skills
-claude plugin validate $P; echo "exit=$?"
-claude plugin validate .; echo "exit=$?"
+claude plugin validate --strict $P; echo "exit=$?"
+claude plugin validate --strict .; echo "exit=$?"
 V=~/.codex/skills/.system
 [ -f $V/skill-creator/scripts/quick_validate.py ] && { python3 $V/skill-creator/scripts/quick_validate.py $S; echo "exit=$?"; }
 [ -f $V/plugin-creator/scripts/validate_plugin.py ] && { python3 $V/plugin-creator/scripts/validate_plugin.py $P; echo "exit=$?"; }
 python3 -m py_compile $S/scripts/*.py; echo "py_compile exit=$?"; rm -rf $S/scripts/__pycache__
 for s in $S/scripts/*.py; do python3 $s --help >/dev/null; echo "$(basename $s) --help exit=$?"; done
+python3 -m unittest discover -s tests; echo "unittest exit=$?"; find tests $S -name __pycache__ -exec rm -rf {} +
+command -v uv >/dev/null && { uv run --quiet --python 3.9 python -m unittest discover -s tests; echo "unittest py3.9 exit=$?"; find tests $S -name __pycache__ -exec rm -rf {} +; }
 command -v ruff >/dev/null && { ruff check --no-cache $S/scripts; echo "ruff exit=$?"; }
 for f in $(git ls-files -co --exclude-standard '*.json'); do jq empty "$f" || echo "INVALID JSON: $f"; done
 gh skill publish --dry-run; echo "gh skill exit=$?"

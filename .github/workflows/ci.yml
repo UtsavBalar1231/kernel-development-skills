@@ -42,6 +42,8 @@ jobs:
           for s in "$S"/scripts/*.py; do
             python3 "$s" --help >/dev/null
           done
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
       - name: index_kernel_docs.py writes only where told
         run: |
           fake="$RUNNER_TEMP/tree"; out="$RUNNER_TEMP/out"

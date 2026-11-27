@@ -86,10 +86,13 @@ CURATED_ROUTES = {
         "Documentation/process/stable-kernel-rules.rst",
         "Documentation/process/backporting.rst",
         "Documentation/process/security-bugs.rst",
+        "Documentation/process/threat-model.rst",
         "Documentation/process/cve.rst",
         "Documentation/process/maintainer-handbooks.rst",
         "Documentation/process/maintainer-soc.rst",
+        "Documentation/process/changes.rst",
         "Documentation/maintainer/index.rst",
+        "Documentation/admin-guide/reporting-regressions.rst",
     ),
     "debug-tests": (
         "Documentation/dev-tools/testing-overview.rst",
@@ -151,6 +154,7 @@ CURATED_ROUTES = {
         "Documentation/kbuild/kconfig-language.rst",
         "Documentation/kbuild/kconfig.rst",
         "Documentation/kbuild/makefiles.rst",
+        "Documentation/kbuild/modules.rst",
         "Documentation/kbuild/llvm.rst",
         "Documentation/dev-tools/checkuapi.rst",
         "Documentation/dev-tools/container.rst",
@@ -195,13 +199,6 @@ def route_score(keyword: str, rel_path: str) -> tuple[int, str]:
 
 def is_text_candidate(path: Path) -> bool:
     return path.name in TEXT_NAMES or path.suffix.lower() in TEXT_SUFFIXES
-
-
-def read_text(path: Path) -> str:
-    try:
-        return path.read_text(encoding="utf-8")
-    except UnicodeDecodeError:
-        return path.read_text(encoding="utf-8", errors="replace")
 
 
 def first_heading(text: str) -> str:
@@ -294,12 +291,17 @@ def collect(docs: Path) -> tuple[list[dict[str, object]], dict[str, int], dict[s
     entries: list[dict[str, object]] = []
     dir_counts: dict[str, int] = {}
     keyword_paths: dict[str, list[str]] = {keyword: [] for keyword in KEYWORDS}
+    unreadable = 0
 
     for path in sorted(docs.rglob("*")):
         if not path.is_file():
             continue
         rel = path.relative_to(docs)
-        data = path.read_bytes()
+        try:
+            data = path.read_bytes()
+        except OSError:
+            unreadable += 1
+            continue
         top = rel.parts[0] if len(rel.parts) > 1 else "."
         dir_counts[top] = dir_counts.get(top, 0) + 1
 
@@ -307,7 +309,7 @@ def collect(docs: Path) -> tuple[list[dict[str, object]], dict[str, int], dict[s
         file_headings: list[str] = []
         hits: list[str] = []
         if is_text_candidate(path):
-            text = read_text(path)
+            text = data.decode("utf-8", errors="replace")
             title = first_heading(text)
             file_headings = headings(text)
             hits = keyword_hits(text)
@@ -325,6 +327,8 @@ def collect(docs: Path) -> tuple[list[dict[str, object]], dict[str, int], dict[s
                 "is_symlink": path.is_symlink(),
             }
         )
+    if unreadable:
+        print(f"note: skipped {unreadable} unreadable file(s) under {docs}", file=sys.stderr)
     return entries, dir_counts, keyword_paths
 
 
