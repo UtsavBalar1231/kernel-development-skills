@@ -286,3 +286,31 @@ https://github.com/osandov/drgn	tool docs	current	primary	promote	drgn programma
 https://github.com/anakryiko/retsnoop	tool docs	current	primary	promote	retsnoop error tracing
 https://github.com/bpftrace/bpftrace	tool docs	current	primary	promote	bpftrace repository (moved from iovisor)
 https://github.com/crash-utility/crash	tool docs	current	primary	promote	crash utility
+https://github.com/torvalds/linux/commit/1e035297ffda	kernel commit	2026-10-14	primary	promote	docs: remove Assisted-by references (v7.4); tag dropped from coding-assistants.rst, submitting-patches.rst and checkpatch
+https://lwn.net/Articles/1099594/	article	2026-10-12	secondary	promote	2026 Maintainers Summit: consensus to drop the Assisted-by tag; AI review discussion
+https://github.com/torvalds/linux/commit/90d9f76ccb72	kernel commit	2026-10-14	primary	promote	Top-level AGENTS.md symlink to README (v7.4)
+https://docs.kernel.org/process/maintainer-netdev.html	official docs	2026-11-28	primary	promote	v7.4 Bug fixes section: discovery, validation and testing statement; coding agents must refuse without a discovery method; LLM review services (v7.3)
+https://docs.kernel.org/process/generated-content.html	official docs	2026-11-28	primary	promote	Tool-generated content: disclose in cover letters and changelogs
+https://docs.kernel.org/process/threat-model.html	official docs	2026-11-28	primary	promote	What counts as a kernel vulnerability
+https://docs.kernel.org/kbuild/modules.html	official docs	2026-11-28	primary	promote	External modules: M=, MO=, modules_prepare and Module.symvers, install directory
+https://docs.kernel.org/admin-guide/module-signing.html	official docs	2026-11-28	primary	promote	Module signing and sign-file
+https://docs.kernel.org/admin-guide/nfs/nfsroot.html	official docs	2026-11-28	primary	promote	NFS root parameters
+https://www.kernel.org/category/releases.html	official docs	2026-11-28	primary	promote	Longterm list: 6.18, 6.12 (Dec 2028), 6.6, 6.1 (Dec 2027), 5.15, 5.10 (Dec 2026)
+https://android.googlesource.com/kernel/build/+/refs/heads/main/kleaf/docs/	official docs	2026-11-28	primary	promote	Kleaf: dist, config, ABI update targets
+https://source.android.com/docs/setup/reference/bazel-support	official docs	2026-11-28	primary	promote	build.sh is not supported on Android 14 and above
+https://android.googlesource.com/kernel/common/+/refs/heads/android-mainline/README.md	official docs	2026-11-28	primary	promote	ACK patch subject tags: UPSTREAM, BACKPORT, FROMGIT, FROMLIST, ANDROID
+https://docs.yoctoproject.org/kernel-dev/common.html	official docs	2026-11-28	primary	promote	Yocto kernel development: devtool, .cfg fragments, kernel_configcheck, diffconfig
+https://buildroot.org/downloads/manual/manual.html	official docs	2026-11-28	primary	promote	Buildroot: LINUX_OVERRIDE_SRCDIR, linux-rebuild, linux-update-defconfig
+https://openwrt.org/docs/guide-developer/toolchain/use-patches-with-buildsystem	official docs	2026-11-28	primary	promote	OpenWrt kernel patches with quilt; backport, pending and hack directories
+https://docs.u-boot.org/en/latest/usage/fit/howto.html	official docs	2026-11-28	primary	promote	U-Boot FIT images and mkimage; booti and bootm in the cmd pages
+https://github.com/dkms-project/dkms/blob/v3.4.5/dkms.8.in	tool docs	2026-11-11	primary	promote	DKMS commands and dkms.conf fields
+https://agentskills.io/specification	spec	2026-11-28	primary	promote	Agent Skills frontmatter, 1024-character description, 500-line body
+https://agentskills.io/skill-creation/optimizing-descriptions	spec	2026-11-28	primary	promote	Trigger evals: about 20 queries, 3 runs, 60/40 split
+https://agentskills.io/client-implementation/adding-skills-support	spec	2026-11-28	primary	promote	Clients resolve bundled paths against the skill directory
+https://code.claude.com/docs/en/skills	official docs	2026-11-28	primary	promote	Claude Code skills: listing budget, first 5,000 tokens kept after compaction
+https://code.claude.com/docs/en/plugins/plugin-evals.md	official docs	2026-11-28	primary	promote	claude plugin eval: case.yaml schema, graders, ablation
+https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices	official docs	2026-11-28	primary	promote	Prompting: calm wording, reasons with rules, ask before irreversible actions
+https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6	official docs	2026-11-28	primary	watch	GPT-5.6 prompting: absolutes only for true invariants, one place per policy
+https://arxiv.org/abs/2611.13709	paper	2026-11-10	secondary	watch	Compliance with agent instruction files: one concrete behavior per rule
+https://github.com/masoncl/review-prompts	repository	2026-11-17	secondary	watch	Kernel review prompts: false-positive guide, per-subsystem notes
+https://github.com/sashiko-dev/sashiko	repository	2026-11-28	secondary	watch	Agentic kernel patch review service referenced by maintainer-netdev.rst
