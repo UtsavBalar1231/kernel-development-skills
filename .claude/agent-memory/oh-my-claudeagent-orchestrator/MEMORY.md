@@ -1,3 +1,4 @@
 - [Kernel skill voice and README layout](feedback_kernel_skill_voice.md) — situation-named references in practitioner voice; collapsible GitHub READMEs
 - [Publishing channels](project_publishing_channels.md) — where the plugin is submitted, pinned listings to update each release, maintainer-only portals
 - [Visual design taste](feedback_visual_design.md) — no stock AI look; minimal on-screen text, no "real session" labels; artifacts over summaries
+- [Kernel fact verification](project_kernel_fact_verification.md) — facts rot in weeks; bracket versions between tags; last checked v7.4-rc4 on 2026-11-28
