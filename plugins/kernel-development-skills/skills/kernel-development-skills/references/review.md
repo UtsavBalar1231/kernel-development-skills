@@ -6,7 +6,8 @@ userspace can see. The same pass applies to your own patch before it goes out.
 
 Covers: read it in this order; lifetime and teardown; context and locking;
 memory and DMA; userspace boundary; power and register state; references;
-devicetree and ABI; evidence to ask for; writing the review.
+devicetree and ABI; evidence to ask for; before you report a finding; writing
+the review.
 
 ## Read it in this order
 
@@ -19,8 +20,10 @@ devicetree and ABI; evidence to ask for; writing the review.
    wrong stable trees. `git describe --contains <sha>` names the first release
    that shipped the bug.
 3. Tags. Every `Reviewed-by:`, `Tested-by:`, and `Acked-by:` was given by that
-   person; `Reported-by:` is followed by `Closes:` or `Link:`; an AI-assisted
-   patch carries `Assisted-by:` and no agent-added `Signed-off-by:`.
+   person; `Reported-by:` is followed by `Closes:` or `Link:`; no
+   `Signed-off-by:` was added by an agent; and AI assistance is disclosed the
+   way the receiving tree asks (in mainline since v7.4, in the cover letter or
+   below `---`, not as an `Assisted-by:` trailer).
 4. Diffstat (`git show --stat`). Scope should match the subject. A refactor
    riding along with a fix, or a "fix" touching twelve files, gets split.
 5. Code: every early return and `goto` after an acquisition first, then
@@ -37,10 +40,11 @@ make W=1 C=1 drivers/foo/foo.o                    # new warnings, sparse
 git rebase -x 'make -j"$(nproc)" drivers/foo/' <base>   # every commit builds
 ```
 
-The skill's `scripts/check_kernel_api_patterns.py <files or patch>` flags
-deprecated APIs with the release each change landed in. Give it the `.patch` or
-`b4 am` `.mbx` directly: it scans only the added lines and reports post-patch
-line numbers, so nothing needs to be applied first.
+`python3 <skill-dir>/scripts/check_kernel_api_patterns.py <files or patch>`,
+bundled in the directory that holds this skill's SKILL.md, flags deprecated
+APIs with the release each change landed in. Give it the `.patch` or `b4 am`
+`.mbx` directly: it scans only the added lines and reports post-patch line
+numbers, so nothing needs to be applied first.
 
 ## Lifetime and teardown
 
@@ -138,15 +142,17 @@ line numbers, so nothing needs to be applied first.
   `regcache_cache_only()`, `regcache_mark_dirty()`, and `regcache_sync()`
   around a power cut.
 - Clocks and regulators enabled in probe but not disabled on a later error or
-  in remove. Fix: the `devm_*_get_enabled()` helpers, or an explicit unwind.
+  in remove. Fix: `devm_clk_get_enabled()` and `devm_regulator_get_enable()`,
+  or an explicit unwind.
 
 ## References
 
 - Device node leaks. `of_get_child_by_name()`, `of_parse_phandle()`,
   `of_find_*()`, and `fwnode_get_named_child_node()` return a reference.
-  Breaking out of `for_each_child_of_node()` leaks one. Fix: `__free(device_node)`,
-  `__free(fwnode_handle)`, or the `_scoped` iterators (cleanup.h since v6.5),
-  or an explicit put on every exit.
+  Breaking out of `for_each_child_of_node()` leaks one. Fix:
+  `__free(device_node)` or `for_each_child_of_node_scoped()` (since v6.9),
+  `__free(fwnode_handle)` or `device_for_each_child_node_scoped()` (since
+  v6.10), or an explicit put on every exit.
 - Refcount imbalance. Every `get_device()`, `kref_get()`, and
   `try_module_get()` has exactly one put on every path. `refcount_t: underflow`
   in a log is the symptom.
@@ -175,6 +181,25 @@ line numbers, so nothing needs to be applied first.
 - Build: `W=1` and sparse clean on touched files, and every commit building.
 - A plain statement of what was not tested and why. Missing evidence is a
   question for the author, not a reason to assume.
+
+## Before you report a finding
+
+Maintainers spend real time disproving plausible findings, and a reviewer
+that is often wrong stops being read. Check each one before it goes out:
+
+- Read the callers and the callees, not only the hunk. The "missing" unlock,
+  free, or NULL check is often in the caller, in a devres action, or in the
+  subsystem core.
+- Establish the context from the code instead of assuming it: which lock is
+  held, whether this can run in atomic context, whether the object can really
+  be freed concurrently.
+- Check that the patch introduced it. A bug that was already there is a
+  separate report, not a reason to block this patch.
+- Say how sure you are and how to confirm it: the path that triggers it, or
+  the checker or test that would show it. If you built a reproducer, say so;
+  if you could not, say that.
+- Leave out style points that checkpatch does not raise and the subsystem does
+  not enforce.
 
 ## Writing the review
 

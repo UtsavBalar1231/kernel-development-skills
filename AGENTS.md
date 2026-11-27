@@ -25,6 +25,9 @@ it.
   shows the whole scope; no pointers between reference files.
 - Keep the skill generic: no vendor-, board-, or product-specific content, and
   no local absolute paths or machine-specific assumptions in shipped files.
+  Ecosystems any tree may use (Android common kernels, Yocto, Buildroot,
+  OpenWrt, distro kernels) are in scope as instances of a pattern; one SoC
+  vendor's SDK layout, branch names, or board is not.
 - Keep the skill directory lean. Evals live in
   `plugins/kernel-development-skills/evals/`, outside the skill, because some
   harnesses load every file in a skill directory.
@@ -35,12 +38,19 @@ it.
   `debugging-testing-reference.md`), write it as practitioner notes with
   commands and the reason behind each rule, and cite `Documentation/` files
   inline at the rule they govern instead of in a list.
-- Write kernel facts newer than the oldest supported LTS as "since vX.Y" with
-  the older-tree alternative, and verify each against current mainline
-  `Documentation/` or source before adding it.
+- Write kernel facts newer than the oldest supported LTS (v6.1 once v5.10 and
+  v5.15 reach end of life in December 2026) as "since vX.Y" with the
+  older-tree alternative, and verify each against current mainline
+  `Documentation/` or source before adding it. `CONTRIBUTING.md` shows how to
+  bracket a version claim between two release tags.
+- Spell a bundled script as `<skill-dir>/scripts/<name>.py` in the skill text.
+  A bare `scripts/...` path collides with the kernel tree's own `scripts/`
+  directory when the agent's working directory is a kernel checkout.
 - Scripts are stdlib-only and must run on Python 3.9: keep
   `from __future__ import annotations`, and avoid `match` and runtime `X | Y`
   unions. Do not run `ruff format` on them; they are not ruff-formatted.
+  `tests/test_scripts.py` covers them with stdlib `unittest`; add a test with
+  every behavior change.
 
 ## Versioning
 
@@ -62,9 +72,10 @@ Run these before considering packaging, manifest, skill, or script work
 complete:
 
 ```bash
-claude plugin validate plugins/kernel-development-skills
-claude plugin validate .
+claude plugin validate --strict plugins/kernel-development-skills
+claude plugin validate --strict .
 python3 -m py_compile plugins/kernel-development-skills/skills/kernel-development-skills/scripts/*.py
+python3 -m unittest discover -s tests
 gh skill publish --dry-run
 npx skills add . --list
 ```

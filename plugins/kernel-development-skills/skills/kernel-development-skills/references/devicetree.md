@@ -107,7 +107,7 @@ examples:
 ```bash
 pip3 install dtschema yamllint     # minimum: DT_SCHEMA_MIN_VERSION in Documentation/devicetree/bindings/Makefile
 make dt_binding_check DT_SCHEMA_FILES=acme,adc128.yaml   # also /iio/adc/ or a:b colon lists
-make iio/adc/acme,adc128.yaml                            # since v7.0: this binding and its example only
+make iio/adc/acme,adc128.yaml                            # since v7.0: build and validate this binding's example
 scripts/dtc/dt-check-style --mode=strict Documentation/devicetree/bindings/iio/adc/acme,adc128.yaml   # since v7.2
 ```
 
@@ -158,7 +158,8 @@ wires it through its label:
   address order, board `&label` blocks alphabetical (or in DTSI order, per
   platform). Properties go `compatible`, `reg`, `ranges`, standard, vendor,
   blank line, `status`, then child nodes each after a blank line. One `<>` per
-  array entry. MMIO devices sit under a bus node, never at the top level.
+  array entry. MMIO devices sit under a bus node, never at the top level
+  (`writing-bindings.rst`).
 
 ```bash
 make ARCH=arm64 defconfig
@@ -172,8 +173,9 @@ make ARCH=arm64 W=1 dtbs                                             # extra dtc
   reports undocumented compatibles.
 - The tree already has warnings, so judge your delta:
   `make dtbs_check 2> before.log` on the base, again after, then `diff`.
-  New platform work adds no `dtbs_check` warnings; RISC-V and Samsung also
-  require `W=1` clean.
+  New platform work adds no `dtbs_check` warnings (`maintainer-soc.rst`);
+  RISC-V and Samsung also require `W=1` clean, and since v7.3 new DTS has to
+  pass `scripts/dtc/dt-check-style` in relaxed mode.
 
 ## Overlays
 
@@ -200,7 +202,7 @@ another partition, another file name, or a FIT image you did not rebuild.
 
 ```bash
 dtc -I dtb -O dts -o - arch/arm64/boot/dts/acme/acme-board.dtb   # decompile the build output
-dtc -I fs -O dts -o live.dts /sys/firmware/devicetree/base       # the tree the running kernel uses
+dtc -I fs -O dts -o live.dts /proc/device-tree                   # the tree the running kernel uses
 cp /sys/firmware/fdt booted.dtb                                  # the blob the bootloader handed over
 ARCH=arm64 scripts/dtc/dtx_diff build.dtb /proc/device-tree      # what the bootloader or overlays changed
 ARCH=arm64 scripts/dtc/dtx_diff -T arch/arm64/boot/dts/acme/acme-board.dts   # each property with the file:line that set it
@@ -256,5 +258,6 @@ ARCH=arm64 scripts/dtc/dtx_diff -T arch/arm64/boot/dts/acme/acme-board.dts   # e
   constants, switch to the macro a release later, or base both on a shared
   immutable branch.
 - Every compatible in a DTS is documented in a binding first, even if no driver
-  matches it yet; checkpatch warns otherwise. `make dt_compatible_check` lists
-  compatibles used in the source that no schema documents.
+  matches it yet; checkpatch warns otherwise. `dtbs_check` without
+  `DT_SCHEMA_FILES` reports undocumented compatibles in a DTS, and
+  `make dt_compatible_check` does the same for driver match tables.

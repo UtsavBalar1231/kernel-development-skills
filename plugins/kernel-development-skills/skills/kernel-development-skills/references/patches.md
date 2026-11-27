@@ -57,7 +57,6 @@ scale from the configured resolution instead of the table maximum.
 Fixes: 54a4f0239f2e ("iio: adc: foo: add 12-bit mode")
 Reported-by: Jane Doe <jane@example.org>
 Closes: https://lore.kernel.org/r/<message-id>
-Assisted-by: LLM
 ```
 
 - Wrap the body at 75 columns. Never wrap a tag: tools parse each tag as one
@@ -67,7 +66,11 @@ Assisted-by: LLM
   a tree this size.
 - Background discussion goes in `Link:` tags, preferably lore URLs.
 - Version history and notes for reviewers go below the `---` line, where
-  `git am` drops them.
+  `git am` drops them. Put them there with `git notes add` and
+  `git format-patch --notes` (set `notes.rewriteRef` to `refs/notes/commits`
+  so a note survives an amend or rebase), or in the cover letter. A `---`
+  typed into the commit message itself also cuts off every trailer added after
+  it, including the sign-off from `git commit -s`.
 
 ## Tags
 
@@ -85,7 +88,8 @@ git log -1 --pretty=fixes <sha>
   internal tracker links never go upstream.
 - Only `Cc:`, `Reported-by:`, and `Suggested-by:` may name someone without
   asking, and only with a name and address that person already used publicly
-  on lore or in git history. Addresses seen on bugzilla.kernel.org are
+  on lore or in git history, and for the last two only when the report or
+  suggestion itself was public. Addresses seen on bugzilla.kernel.org are
   private.
 - `Reviewed-by:`, `Tested-by:`, and `Acked-by:` go in only when the person sent
   them. Carry them to the next version, but drop them when the patch changes
@@ -98,26 +102,37 @@ git log -1 --pretty=fixes <sha>
 ## AI-assisted patches
 
 `Documentation/process/coding-assistants.rst` (since v7.0) and
-`generated-content.rst` govern these.
+`generated-content.rst` govern these. Since v7.4 the tree's top-level
+`AGENTS.md`, a link to `README`, points agents at both.
 
 - An agent never adds `Signed-off-by:`. Only a human can certify the
   Developer's Certificate of Origin; the human submitter reviews the work, adds
   their own sign-off, and answers for it.
-- Add `Assisted-by:` in the format of the receiving tree's
-  `coding-assistants.rst`. For upstream work that is current mainline:
-  `Assisted-by: LLM [TOOL...]` as of v7.3, where v7.0 to v7.2 used
-  `AGENT_NAME:MODEL_VERSION [TOOL...]`. Trees before v7.0 have no copy, so use
-  mainline's. List specialized analysis tools (coccinelle, sparse, smatch,
-  clang-tidy); leave out git, gcc, make, and editors. An empty `Assisted-by:`
-  draws a checkpatch warning.
-- Say in the cover letter or below `---` which tools were used, their input
-  (for example the Coccinelle script), the prompts or a summary of them, which
-  parts were generated, and how the result was tested. Maintainers may review
-  generated work with extra scrutiny or decline it.
+- Disclose the assistance where the receiving tree says to. Mainline removed
+  the `Assisted-by:` trailer in v7.4 because it was not giving maintainers a
+  reliable signal, and its checkpatch now reports the trailer as a
+  non-standard signature. Trees at v7.0 to v7.3 document one
+  (`AGENT_NAME:MODEL_VERSION [TOOL...]` in v7.0 to v7.2, `LLM [TOOL...]` in
+  v7.3); add it only when sending to a tree that still does.
+- For upstream work, say in the cover letter, or below `---` on a single
+  patch, which tools were used, their input (for example the Coccinelle
+  script), the prompts or a summary of them, which parts were generated, and
+  how the result was tested. Maintainers may review generated work with extra
+  scrutiny or decline it.
+- A fix says how the bug was found and how the fix was tested. netdev requires
+  it of every fix since v7.4, in plain English (`maintainer-netdev.rst`): how
+  the issue was discovered ("discovered by an AI code review agent" is one of
+  its examples), how it was confirmed to be real, whether reproducing it
+  needed a kernel change or error injection, and what the fix was tested on,
+  naming the hardware for a driver. It tells coding agents to refuse to write
+  the commit message until they know the discovery method, and to say the
+  issue was not triggered and not tested unless they know otherwise. Hold to
+  that everywhere: ask the user instead of inventing a test.
 - When an agent finds and fixes a bug, the documented procedure applies: read
   the process docs in full, note the commit ID, build a reproducer for anything
   non-trivial (stop if the bug turns out not to be real), write and verify the
-  fix with no new warnings and a clean checkpatch, commit it with `Fixes:`,
+  fix with no new warnings and a clean checkpatch, commit it with `Fixes:`
+  and no sign-off,
   find recipients with `get_maintainer.pl`, state plainly what could not be
   built, tested, or reproduced, and classify the bug against
   `threat-model.rst`.
@@ -145,8 +160,8 @@ make coccicheck MODE=report M=drivers/iio/adc/
   `Documentation/ABI/`, and `linux-api@vger.kernel.org` on Cc.
 - Kconfig changes: `make kconfig-sym-check` (since v7.2) for references to
   symbols that no longer exist.
-- netdev expects `allmodconfig` plus `W=1` to stay clean; other subsystems
-  list their bar in their `maintainer-*.rst` profile.
+- netdev expects `allyesconfig` and `allmodconfig` builds with `W=1` to stay
+  clean; other subsystems list their bar in their `maintainer-*.rst` profile.
 
 ## Sending
 
@@ -183,6 +198,11 @@ git send-email --to=<maintainer> --cc=<list> out/*.patch
 `base-commit:` line it writes lets bots and maintainers apply the series where
 you tested it. Send plain text only: vger drops HTML mail.
 
+Address the series to the maintainers and the subsystem list
+`get_maintainer.pl` names. linux-kernel@vger.kernel.org is the list of last
+resort for a patch with no subsystem list (`submitting-patches.rst`); copies of
+`get_maintainer.pl` older than v7.4 add it to everything.
+
 ## Timing and revisions
 
 - During the two-week merge window, maintainers take fixes only; new features
@@ -213,6 +233,12 @@ you tested it. Send plain text only: vger drops HTML mail.
 - Answer every comment before the next version: either change the code or say
   why not. A silently ignored comment comes back louder.
 - Settle disagreements in the thread, not in the next version's changelog.
+- Mail from a bot or an AI review service is review like any other: check each
+  finding in the code, then fix it or rebut it on the list. netdev runs LLM
+  reviews on posted patches and expects a reply either way
+  (`maintainer-netdev.rst`, since v7.3), and a series that draws a lot of such
+  feedback gets little maintainer attention. Reviewing your own series before
+  posting is cheaper.
 
 ## Published history
 

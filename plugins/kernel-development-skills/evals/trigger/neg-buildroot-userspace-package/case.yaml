@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: neg-buildroot-userspace-package
+description: 'Near miss, should not trigger. Buildroot userspace package, no kernel work.'
+tags: [trigger, should-not-trigger, train]
+execution:
+  model: sonnet
+  max_turns: 4
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: 'In Buildroot I want to add my own userspace daemon as a package: a Config.in, a .mk file that builds it with CMake, and an init script so it starts at boot. What is the minimal package skeleton?'
+graders:
+  - name: skill-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?kernel-development-skills"'
+    min: 0
+    max: 0
+    arm: both

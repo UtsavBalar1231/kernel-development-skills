@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: pos-dts-change-no-effect
+description: 'Should trigger. A flashed devicetree change that the board ignores.'
+tags: [trigger, should-trigger, validation]
+execution:
+  model: sonnet
+  max_turns: 4
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: 'I lowered the backlight pwm period in our board dts, rebuilt with the vendor build script and flashed boot.img with fastboot, but the screen brightness steps are exactly as before. it is like the board never saw my change. what should I check?'
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?kernel-development-skills"'

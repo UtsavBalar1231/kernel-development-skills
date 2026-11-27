@@ -1,7 +1,8 @@
 # Testing: proving it works
 
 Covers: pick the test by what you are proving; writing a KUnit test; running
-KUnit; Kselftest; error paths with fault injection; fuzzing; testing a driver
+KUnit; Kselftest; suites that subsystems expect; error paths with fault
+injection; fuzzing; testing a driver
 without its hardware; evidence a maintainer accepts; say what you did not test.
 
 ## Pick the test by what you are proving
@@ -91,10 +92,13 @@ MODULE_LICENSE("GPL");
 ```bash
 make headers                                             # tests build against the tree's uapi, not the host's
 make -C tools/testing/selftests TARGETS=gpio run_tests
-make TARGETS="gpio net" SKIP_TARGETS=net/forwarding summary=1 kselftest
+make TARGETS="gpio net" summary=1 kselftest              # the same from the top level
+make -C tools/testing/selftests TARGETS=bpf SKIP_TARGETS= run_tests
 ```
 
-- Config: each target ships `tools/testing/selftests/<target>/config`. Merge
+- `SKIP_TARGETS` defaults to `bpf sched_ext`, so naming one of those in
+  `TARGETS` runs nothing until you also pass `SKIP_TARGETS=`.
+- Config: most targets ship `tools/testing/selftests/<target>/config`. Merge
   just yours with `scripts/kconfig/merge_config.sh -m .config
   tools/testing/selftests/gpio/config` and `make olddefconfig`.
   `make kselftest-merge` merges every target's fragment, which is rarely what
@@ -114,11 +118,29 @@ make TARGETS="gpio net" SKIP_TARGETS=net/forwarding summary=1 kselftest
   selftests, so a test that fails on `ENOSYS` or a missing sysfs file turns
   every older branch red.
 
+## Suites that subsystems expect
+
+Core subsystems name their own bar, and a patch that skips it comes back. The
+MAINTAINERS `P:` profile for the files is the authority; these are the common
+ones.
+
+| Area | What to run |
+| --- | --- |
+| BPF | `tools/testing/selftests/bpf` (`test_progs`; `vmtest.sh` runs them in a VM). Changes come with a selftest (`Documentation/bpf/bpf_devel_QA.rst`) |
+| Networking | `TARGETS="net drivers/net"` |
+| Memory management | `TARGETS=mm` |
+| KVM | `TARGETS=kvm`, and kvm-unit-tests for guest-visible behavior (`Documentation/virt/kvm/review-checklist.rst`) |
+| Filesystems | fstests (also called xfstests) on the filesystem you touched (`Documentation/filesystems/adding-new-filesystems.rst`) |
+| RCU and locking | rcutorture (`tools/testing/selftests/rcutorture/bin/kvm.sh`) and locktorture (`Documentation/locking/locktorture.rst`) |
+| Tracing | `tools/testing/selftests/ftrace/ftracetest` |
+| Media | `v4l2-compliance` (`Documentation/driver-api/media/maintainer-entry-profile.rst`) |
+
 ## Error paths with fault injection
 
 Needs `CONFIG_FAULT_INJECTION`, `CONFIG_FAULT_INJECTION_DEBUG_FS`, and the
 fault types you want (`CONFIG_FAILSLAB`, `CONFIG_FAIL_PAGE_ALLOC`,
-`CONFIG_FAIL_FUNCTION`), per `Documentation/fault-injection/fault-injection.rst`.
+`CONFIG_FAIL_FUNCTION`, all in `lib/Kconfig.debug`). The knobs are described in
+`Documentation/fault-injection/fault-injection.rst`.
 
 - `ignore-gfp-wait` defaults to `Y` for failslab and fail_page_alloc, so
   sleeping (`GFP_KERNEL`) allocations, which is most of a probe path, are
@@ -135,8 +157,9 @@ fault types you want (`CONFIG_FAILSLAB`, `CONFIG_FAIL_PAGE_ALLOC`,
   dmesg | grep -E 'KASAN|kmemleak|WARNING|BUG'
   ```
 
-  This only reaches probe when it runs synchronously in the writing task, not
-  for drivers that prefer asynchronous probe.
+  A write to `bind` probes synchronously in the writing task, so the count
+  covers the whole probe function. Allocations that probe hands to a work item
+  or a kthread run in another task and are not reached this way.
 - Random failures for soak runs: `task-filter`, `probability`, `interval`,
   `times`, and `verbose` under `/sys/kernel/debug/failslab/`, with
   `echo 1 > /proc/<pid>/make-it-fail` to limit them to one task.
@@ -165,8 +188,8 @@ fault types you want (`CONFIG_FAILSLAB`, `CONFIG_FAIL_PAGE_ALLOC`,
 - I2C and SMBus: `modprobe i2c-stub chip_addr=0x48` creates a fake adapter
   with a register file at that address. Preload registers with `i2cset`, then
   bind your driver with `echo foo 0x48 > /sys/bus/i2c/devices/i2c-<N>/new_device`.
-  Block transfers need the `functionality` parameter
-  (`Documentation/i2c/i2c-stub.rst`).
+  SMBus block transfers have to be enabled through the `functionality`
+  parameter (`Documentation/i2c/i2c-stub.rst`).
 - GPIO consumers: `gpio-sim` builds simulated chips through configfs, with
   lines you can drive and pull from userspace
   (`Documentation/admin-guide/gpio/gpio-sim.rst`).

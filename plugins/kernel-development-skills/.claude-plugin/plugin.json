@@ -21,7 +21,8 @@
     "patch-submission",
     "stable",
     "lts",
-    "vendor-kernel"
+    "vendor-kernel",
+    "out-of-tree-modules"
   ],
   "icon": "./assets/icon.svg",
   "documentationUrl": "https://github.com/UtsavBalar1231/kernel-development-skills#readme",

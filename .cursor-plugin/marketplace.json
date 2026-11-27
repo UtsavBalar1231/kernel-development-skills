@@ -31,7 +31,8 @@
         "patch-submission",
         "stable",
         "lts",
-        "vendor-kernel"
+        "vendor-kernel",
+        "out-of-tree-modules"
       ]
     }
   ]

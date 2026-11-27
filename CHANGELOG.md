@@ -3,6 +3,80 @@
 All notable changes to this project are listed here. Versions follow
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+Every kernel claim was rechecked against mainline v7.4-rc4, with each "since
+vX.Y" bracketed between two release tags.
+
+### Fixed
+
+- AI attribution follows mainline again. v7.4 removed the `Assisted-by:`
+  trailer from the process documentation and from checkpatch, which now
+  reports it as a non-standard signature. For upstream work the skill puts the
+  disclosure in the cover letter or in a git note that lands below `---`; a
+  tree that still documents the trailer (v7.0 to v7.3) keeps it.
+- `triage_kernel_change.py` and `check_kernel_api_patterns.py` missed new
+  files that were not yet `git add`ed, and the API checker scanned nothing
+  when run from a subdirectory of the tree.
+- The triage script told overlay authors to schema-check a lone `.dtbo`, which
+  kbuild never validates. It now points at the composite `.dtb`.
+- The triage script never found a build wrapper kept above the kernel's git
+  root, which is where SDK and Android manifest checkouts keep theirs.
+- `index_kernel_docs.py` stopped with a traceback on an unreadable file.
+- Wrong kernel facts: `merge_config.sh -m` prints no warning about dropped
+  options (only a run without `-m` does); a write to `bind` always probes
+  synchronously; `make dt_compatible_check` covers driver match tables, not
+  DTS; `0x5a5a...` is slab padding, not uninitialized memory; and mainline has
+  no `.remove_new` users left.
+- Facts v7.4 made stale: `devm_kzalloc_obj()` and its siblings now exist,
+  checkpatch asks for the `kzalloc_obj()` family, and `get_maintainer.pl`
+  lists linux-kernel only as a last resort.
+- About twenty smaller corrections, among them the `runtime_usage` sysfs file
+  needing `CONFIG_PM_ADVANCED_DEBUG`, `UBSAN_INTEGER_WRAP` being unbuildable
+  since v6.16, the kselftest `SKIP_TARGETS` default hiding `bpf`, and the
+  releases that introduced the scoped devicetree iterators.
+
+### Added
+
+- `references/downstream.md` for product, vendor, and distro trees: why
+  modules stop loading when the release string moves, building and signing an
+  out-of-tree module, what actually boots, iterating without flashing, kernels
+  built by Yocto, Buildroot, OpenWrt, or Kleaf, carrying and rebasing a patch
+  stack, frozen module ABIs, and moving a vendor driver to mainline.
+- Standing rules: ask before flashing or rebooting a device and before wiping
+  build state or untracked files, prove what a device is running before
+  chasing a change that had no effect, keep a kernel image and its modules
+  together, never type a `---` line into a commit message, and say in a fix's
+  commit message how the bug was found and how the fix was tested.
+- `patches.md` covers netdev's v7.4 rule that a coding agent refuses to write
+  a fix's commit message until it knows how the bug was discovered, and how to
+  answer bot and AI review mail. `review.md` gained a checklist for confirming
+  a finding before reporting it, and `testing.md` a table of the suites core
+  subsystems expect.
+- The API checker knows seven more changes: `int`-returning platform
+  `remove()`, `pm_runtime_get_sync()`, `no_llseek`, two-argument
+  `class_create()`, `<asm/unaligned.h>`, `pwm_apply_state()`, and
+  `strtobool()`.
+- The triage script gives object-level checks and the matching kselftest
+  target for core kernel code (`mm/`, `net/`, `kernel/`, `arch/`, and so on),
+  and caps its output at 40 paths.
+- `tests/test_scripts.py`, a stdlib test suite for the three scripts, run by
+  CI on Python 3.9.
+- Four trigger cases (an out-of-tree module, a Yocto kernel fragment, a
+  devicetree change the board ignores, a Buildroot near miss) and one behavior
+  case, a board that still boots the old devicetree, which also runs natively
+  with and without the plugin.
+
+### Changed
+
+- Bundled scripts are spelled `<skill-dir>/scripts/...` in the skill text. A
+  bare `scripts/...` path resolved to the kernel tree's own `scripts/`
+  directory when typed at a kernel root.
+- The description names out-of-tree modules, kernels built by Yocto,
+  Buildroot, or Kleaf, and a change the board ignores after flashing. Prompts
+  about a Yocto config fragment and about a flashed devicetree change did not
+  trigger the skill before.
+
 ## 0.4.4 (2026-10-13)
 
 ### Added

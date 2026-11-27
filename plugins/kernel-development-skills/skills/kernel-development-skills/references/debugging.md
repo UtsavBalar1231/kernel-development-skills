@@ -33,23 +33,25 @@ Read these lines of the first oops, in order:
 2. `Oops: ... [#1]`: `#1` is the first. A higher number means you are reading
    fallout.
 3. `RIP:` (x86) or `pc :` and `lr :` (arm64): the faulting function and offset.
-4. `Call Trace:`. Frames printed with a leading `?` are stale stack contents
-   the unwinder could not confirm; do not build a theory on them.
+4. `Call Trace:` (`Call trace:` on arm64). On x86, frames printed with a
+   leading `?` are stale stack contents the unwinder could not confirm; do not
+   build a theory on them.
 
 The fault address says a lot before you open any source:
 
 | Address looks like | Usually means |
 | --- | --- |
 | small, such as `0x10` or `0x58` | NULL struct pointer; the value is the member offset. `pahole -C <struct> vmlinux` or `gdb vmlinux -ex 'ptype /o struct <name>'` names the member |
-| `0x6b6b6b6b6b6b6b6b` | `POISON_FREE`: use after free of slab memory (with slab poisoning on) |
-| `0x5a5a5a5a5a5a5a5a` | `POISON_INUSE`: allocated but never initialized |
+| `0x6b6b6b6b6b6b6b6b` | `POISON_FREE`: slab memory used after free, or allocated and never initialized (with slab poisoning on) |
+| `0x5a5a5a5a5a5a5a5a` | `POISON_INUSE`: slab padding, so the access ran past the end of its object |
 | `0xdead000000000100` or `...122` (x86_64) | `LIST_POISON1`/`LIST_POISON2`: a list entry used after `list_del()` |
 | non-canonical on x86_64 | a corrupted pointer, very often one of the poison values above |
 
 Decode against the exact `vmlinux` and modules that crashed:
 
 ```bash
-scripts/decode_stacktrace.sh vmlinux auto < oops.txt    # file:line for every frame; auto finds modules
+scripts/decode_stacktrace.sh vmlinux < oops.txt         # file:line for every frame; modules are looked up next to vmlinux
+scripts/decode_stacktrace.sh vmlinux auto <modules dir> < oops.txt   # when the .ko files live elsewhere
 scripts/faddr2line vmlinux foo_probe+0x58/0x1a0         # one frame
 scripts/faddr2line drivers/foo/foo.ko foo_irq+0x1c/0x90 # a frame inside a module
 scripts/decodecode < oops.txt                           # disassemble Code:, marks the trapping instruction
@@ -82,7 +84,7 @@ Walk the chain from build to bind, and stop at the first broken link:
    `lsmod | grep foo`, `ls /sys/bus/platform/drivers/foo`.
 2. A device exists: `ls /sys/bus/platform/devices/`. Dump the DT the kernel
    actually booted with, not the one you think you flashed:
-   `dtc -I fs -O dts /sys/firmware/devicetree/base > live.dts`. Check the node
+   `dtc -I fs -O dts /proc/device-tree > live.dts`. Check the node
    is there and `status = "okay"`.
 3. It matches: the node's `compatible` against the driver's `of_device_id`
    table, and `cat /sys/bus/platform/devices/<dev>/modalias`. Module autoload
@@ -117,7 +119,7 @@ An unbind/bind loop under KASAN is also the cheapest way to find teardown bugs.
 | `INFO: task foo:123 blocked for more than 120 seconds` | a task stuck in uninterruptible sleep; something it waits on (lock, completion, I/O) never arrives. The trace shows the wait |
 | `watchdog: BUG: soft lockup - CPU#3 stuck for 22s!` | a CPU looping in the kernel without scheduling: a busy loop with preemption off, or a missing `cond_resched()` |
 | `hard LOCKUP` | interrupts disabled too long, caught by the NMI watchdog |
-| `rcu: INFO: rcu_sched detected stalls` | a CPU or task not passing a quiescent state: looping with preemption or IRQs off, or an over-long RCU read-side section |
+| `rcu: INFO: rcu_preempt detected stalls on CPUs/tasks` (`rcu_sched` on non-preemptible kernels) | a CPU or task not passing a quiescent state: looping with preemption or IRQs off, or an over-long RCU read-side section |
 
 While the machine still answers, ask it (root can always write
 `/proc/sysrq-trigger`, whatever `kernel.sysrq` says):
@@ -188,8 +190,9 @@ Boot with `no_console_suspend` to keep the console alive, and `initcall_debug`
 to time each device's suspend and resume callback.
 `tools/power/pm-graph/sleepgraph.py` turns a cycle into a timeline.
 
-For runtime PM, read `/sys/devices/.../power/runtime_status` and
-`runtime_usage`. A usage count that never returns to zero is a missing put.
+For runtime PM, read `/sys/devices/.../power/runtime_status`, and
+`runtime_usage` on a kernel with `CONFIG_PM_ADVANCED_DEBUG`. A usage count
+that never returns to zero is a missing put.
 
 ## Slow or high latency
 
@@ -260,11 +263,11 @@ instead.
 | --- | --- | --- |
 | `KASAN_GENERIC` | out of bounds, use after free | any arch with support, high overhead; `KASAN_HW_TAGS` on arm64 MTE is cheap |
 | `KMSAN` | uninitialized reads | Clang only, x86_64 and s390, excludes KASAN and KCSAN |
-| `KCSAN` | data races | x86_64, arm64, s390, powerpc, 64-bit mips, xtensa |
-| `UBSAN` (`_BOUNDS`, `_SHIFT`, `_INTEGER_WRAP`) | undefined behavior | `UBSAN_TRAP` to stop instead of warn |
+| `KCSAN` | data races | x86_64, arm64 (with `EXPERT`), s390, powerpc, 64-bit mips, xtensa |
+| `UBSAN` (`_BOUNDS`, `_SHIFT`) | undefined behavior | `UBSAN_TRAP` to stop instead of warn |
 | `KFENCE` | sampled memory errors | cheap enough for production |
 | `PROVE_LOCKING`, `DEBUG_ATOMIC_SLEEP` | lock order, IRQ-context misuse, sleeping in atomic | run every locking change under these |
-| `FAULT_INJECTION` (`FAILSLAB`, `FAIL_PAGE_ALLOC`, `FAIL_FUNCTION`) | untested error paths | `FAIL_FUNCTION` needs `FUNCTION_ERROR_INJECTION` |
+| `FAULT_INJECTION` (`FAILSLAB`, `FAIL_PAGE_ALLOC`, `FAIL_FUNCTION`) | untested error paths | `FAIL_FUNCTION` needs `FUNCTION_ERROR_INJECTION` and `FAULT_INJECTION_DEBUG_FS` |
 
 Confirm an option exists for your architecture in `arch/<arch>/Kconfig`
 (`HAVE_ARCH_KASAN` and friends) before blaming the config.

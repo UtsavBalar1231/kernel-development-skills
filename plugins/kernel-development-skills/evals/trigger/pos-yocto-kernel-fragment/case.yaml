@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: pos-yocto-kernel-fragment
+description: 'Should trigger. Kernel config option dropped in a Yocto build.'
+tags: [trigger, should-trigger, validation]
+execution:
+  model: sonnet
+  max_turns: 4
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: 'I added CONFIG_SENSORS_INA2XX=m in a .cfg fragment in our meta layer and bitbake finishes without errors, but zcat /proc/config.gz on the target still says it is not set and the ina2xx module is not in the image. how do I find out why the option gets dropped?'
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?kernel-development-skills"'

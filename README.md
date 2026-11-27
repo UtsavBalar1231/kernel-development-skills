@@ -122,16 +122,17 @@ Vibe, Kimi CLI, and Aider.
 ```text
 plugins/kernel-development-skills/skills/kernel-development-skills/
 ├── SKILL.md       principles, gotchas, verification matrix, routing table
-├── references/    11 situation guides, each opened only when the task needs it
+├── references/    12 situation guides, each opened only when the task needs it
 └── scripts/       change triage, deprecated-API checker, Documentation/ indexer
 ```
 
 <details>
-<summary><b>The 11 references</b></summary>
+<summary><b>The 12 references</b></summary>
 
 | Reference | Opened when |
 | --- | --- |
-| `tree.md` | working outside plain mainline: linux-next, subsystem, stable, Android GKI, vendor BSP |
+| `tree.md` | working out which tree you are in and its rules: linux-next, subsystem, stable, Android GKI, vendor BSP |
+| `downstream.md` | product, vendor, and distro trees: out-of-tree modules, boot images, Yocto, Buildroot, OpenWrt, Kleaf, patch stacks, upstreaming a vendor driver |
 | `archaeology.md` | finding why code is the way it is, who owns it, how others solved it |
 | `build.md` | configuring, building, cross-compiling, fast VM boots, per-commit builds |
 | `drivers.md` | writing driver code |
@@ -151,9 +152,10 @@ plugins/kernel-development-skills/skills/kernel-development-skills/
 <summary><b>Validate</b></summary>
 
 ```bash
-claude plugin validate plugins/kernel-development-skills
-claude plugin validate .
+claude plugin validate --strict plugins/kernel-development-skills
+claude plugin validate --strict .
 python3 -m py_compile plugins/kernel-development-skills/skills/kernel-development-skills/scripts/*.py
+python3 -m unittest discover -s tests
 gh skill publish --dry-run
 npx skills add . --list
 ```
@@ -171,7 +173,7 @@ on the plugin directory. In Claude Code, `/validate-plugin` runs all of this.
 Trigger and behavior evals live in
 [`plugins/kernel-development-skills/evals/`](plugins/kernel-development-skills/evals/),
 outside the skill directory, because some harnesses load every file in a skill
-directory. Run the 20-query trigger suite with:
+directory. Run the 24-query trigger suite with:
 
 ```bash
 claude plugin eval plugins/kernel-development-skills --tag trigger \

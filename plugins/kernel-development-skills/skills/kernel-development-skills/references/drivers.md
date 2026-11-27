@@ -19,8 +19,8 @@ version; Rust drivers.
   on I2C or SPI, no `gpiod_set_value_cansleep()`.
 - Devices on a sleeping bus (I2C, SPI, GPIO expanders) need a threaded IRQ:
   `devm_request_threaded_irq(dev, irq, NULL, foo_irq_thread, IRQF_ONESHOT, ...)`.
-  A NULL primary handler without `IRQF_ONESHOT` fails with "Threaded irq
-  requested with handler=NULL and !ONESHOT".
+  A NULL primary handler without `IRQF_ONESHOT` is refused with `-EINVAL` and
+  "Threaded irq requested with handler=NULL and !ONESHOT".
 - Work items and threaded handlers run in process context and may sleep.
 - Data shared with a hard IRQ handler: `spin_lock_irqsave()` on the process
   side, plain `spin_lock()` in the handler. Data shared only with a threaded
@@ -33,7 +33,8 @@ version; Rust drivers.
 
 ## Probe in this order
 
-1. Allocate state: `st = devm_kzalloc(dev, sizeof(*st), GFP_KERNEL)`, then
+1. Allocate state: `st = devm_kzalloc_obj(dev, *st)` (since v7.4;
+   `devm_kzalloc(dev, sizeof(*st), GFP_KERNEL)` on older trees), then
    `platform_set_drvdata()` (or `i2c_set_clientdata()`, `spi_set_drvdata()`)
    before anything can call back into the driver.
 2. Acquire resources: `devm_platform_ioremap_resource()`, regmap, clocks,
@@ -144,9 +145,9 @@ config SENSORS_FOO
 ```
 
 - `depends on` for buses and subsystems; `select` only for library symbols
-  without dependencies of their own (`REGMAP_I2C`, `CRC32`), because `select`
-  ignores the selected symbol's dependencies and yields configs that fail to
-  build.
+  whose own dependencies the driver already meets (`select REGMAP_I2C` beside
+  `depends on I2C`, or `CRC32`), because `select` ignores the selected
+  symbol's dependencies and yields configs that fail to build.
 - Add `|| COMPILE_TEST` to architecture or platform dependencies when the
   driver allows it, so build bots compile it on every arch and report your
   warnings before users do.
@@ -177,8 +178,9 @@ config SENSORS_FOO
 - A device that loses power across suspend loses its registers:
   `regcache_cache_only(map, true)` on the way down, `regcache_mark_dirty()` and
   `regcache_sync()` on the way up.
-- Watch `/sys/devices/.../power/runtime_status` and `runtime_usage` while
-  testing; a usage count that never drops back means a missing put.
+- Watch `/sys/devices/.../power/runtime_status` while testing, and
+  `runtime_usage` on a kernel with `CONFIG_PM_ADVANCED_DEBUG`; a usage count
+  that never drops back means a missing put.
 
 ## Errors and logging
 
@@ -205,8 +207,10 @@ out, and `ACQUIRE()` with `ACQUIRE_ERR()` since v6.17. Two rules reviewers
 enforce: never mix `goto` unwinding and cleanup helpers in one function, and
 declare a `__free()` variable where it is assigned, not as `= NULL` at the top,
 because cleanup order follows declaration order. Child iteration has scoped
-forms (`for_each_child_of_node_scoped()`,
-`device_for_each_child_node_scoped()`) that drop the reference on early exit.
+forms that drop the reference on early exit: `for_each_child_of_node_scoped()`
+(since v6.9, with `__free(device_node)`) and
+`device_for_each_child_node_scoped()` (since v6.10, with
+`__free(fwnode_handle)`).
 
 ## Exports and namespaces
 
@@ -232,18 +236,26 @@ forms (`for_each_child_of_node_scoped()`,
 | `hrtimer_init()` then `.function =` | `hrtimer_setup()` | since v6.13; `hrtimer_init()` removed in v6.15 |
 | `system_wq`, `system_unbound_wq` | `system_percpu_wq`, `system_dfl_wq` | v6.17 |
 | `alloc_workqueue(name, 0, n)` | pass `WQ_PERCPU` or `WQ_UNBOUND` explicitly | `WQ_PERCPU` since v6.17; omitting both WARNs since v7.2. On older trees `0` means per-CPU |
+| `alloc_workqueue()` with a manual `destroy_workqueue()` | `devm_alloc_workqueue()`, `devm_alloc_ordered_workqueue()` | since v7.1 |
 | `create_workqueue()` and friends | `alloc_workqueue()`, `alloc_ordered_workqueue()` | |
-| `kmalloc(sizeof(*p), ...)` | `kmalloc_obj(*p)` family (GFP optional) | since v7.0; no devm variant, keep `devm_kzalloc(dev, sizeof(*st), ...)` |
-| `kmalloc(n * size, ...)` | `kmalloc_array()`, `kcalloc()`, `struct_size()`, `size_mul()` | |
+| `kzalloc(sizeof(*p), ...)`, `devm_kzalloc(dev, sizeof(*p), ...)` | `kzalloc_obj(*p)`, `devm_kzalloc_obj(dev, *p)`; the GFP argument is optional and defaults to `GFP_KERNEL` | `kmalloc_obj()` family since v7.0, `devm_` forms since v7.4; checkpatch asks for the non-devm ones |
+| `kmalloc(n * size, ...)`, `sizeof(*p) + n * sizeof(e)` | `kzalloc_objs(*p, n)`, `kzalloc_flex(*p, member, n)`, and their `devm_` forms | same releases; on older trees `kmalloc_array()`, `kcalloc()`, `struct_size()`, `size_mul()` |
 | zero- or one-element trailing arrays | flexible array plus `__counted_by()` | |
 | `strncpy()` | `strscpy()`, `strscpy_pad()`, `memtostr()`, `strtomem()` | removed in v7.2 |
 | `strlcpy()`, `strcpy()` | `strscpy()` | `strlcpy()` removed in v6.8 |
 | `simple_strto*()` | `kstrto*()` | |
+| `strtobool()` | `kstrtobool()` | removed in v6.7 |
 | `sprintf()` in sysfs `show()` | `sysfs_emit()`, `sysfs_emit_at()` | |
 | `kmap()`, `kmap_atomic()` | `kmap_local_page()` | |
 | `%pK` in printk | `%pK` only in procfs or sysfs file content | |
 | integer `gpio_*()`, `of_get_named_gpio()` | `devm_gpiod_get*()` | legacy API needs `CONFIG_GPIOLIB_LEGACY` and `devm_gpio_request()` is gone since v6.17; `<linux/of_gpio.h>` removed in v7.1; legacy API moved to `<linux/gpio/legacy.h>` in v7.2 |
 | `gpiod_set_value*()` returning `void` | returns `int`; check it where the line can fail | since v6.15 |
+| `gpio_chip.set()` returning `void` | returns `int` | since v6.17; the `int` form was called `.set_rv` in v6.15 and v6.16 |
+| `pwm_apply_state()` | `pwm_apply_might_sleep()`, or `pwm_apply_atomic()` from atomic context | renamed in v6.8; old name removed in v6.11 |
+| `class_create(THIS_MODULE, name)` | `class_create(name)` | since v6.4 |
+| `.llseek = no_llseek` | leave `.llseek` unset | `no_llseek` removed in v6.12 |
+| `<asm/unaligned.h>` | `<linux/unaligned.h>` | moved in v6.12 |
+| `in_irq()` | `in_hardirq()` | removed in v6.19 |
 | `SIMPLE_DEV_PM_OPS()`, `UNIVERSAL_DEV_PM_OPS()`, `SET_*_PM_OPS()` | `DEFINE_SIMPLE_DEV_PM_OPS()`, `DEFINE_RUNTIME_DEV_PM_OPS()` | |
 | `MODULE_IMPORT_NS(FOO)` | `MODULE_IMPORT_NS("FOO")` | v6.13 |
 | `REGCACHE_RBTREE`, `REGCACHE_FLAT` | `REGCACHE_MAPLE`, `REGCACHE_FLAT_S` | `REGCACHE_FLAT_S` since v6.19 |

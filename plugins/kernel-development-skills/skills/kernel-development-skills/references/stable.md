@@ -138,7 +138,8 @@ Changelog for a stable submission:
 [ <what conflicted and how it was resolved> ]
 ```
 
-Older series used `commit <sha> upstream.` on that line. The human submitter
+`commit <sha> upstream.` on that line is the accepted alternative. The human
+submitter
 adds their own `Signed-off-by:` after reviewing the backport, and nothing goes
 to the list until they say yes. Send one submission per stable series, each
 tested on that series, with the series in the subject:
@@ -170,7 +171,12 @@ Decide whether it is a vulnerability before treating it as one.
 - bugs reachable only with debug features (KASAN, LOCKDEP, FAULT_INJECTION),
   staging drivers, out-of-tree modules, or EOL kernels
 - crafted filesystem images, fake or out-of-spec devices, and anything that
-  needs physical access or hardware modification
+  needs physical access or hardware modification, unless the system is
+  configured to defend against it (an IOMMU, for example)
+- attacks that only work in a lab: probabilistic ones, brute force that
+  monitoring would catch, simulator-only setups
+- actions inside a user namespace that cross no boundary of the initial
+  namespace
 - hardening bypasses with no demonstrated exploit, and small leaks such as
   struct padding or kernel pointers. Pointer leaks still get reported and
   fixed, as normal bugs.
@@ -211,4 +217,6 @@ A real vulnerability, per `security-bugs.rst`:
 CVEs come from the kernel CNA, not the security team. They are assigned
 automatically once a fix lands in a stable tree, only for actively supported
 branches, and announced on linux-cve-announce (`cve.rst`). Mail
-`cve@kernel.org` only to request one for a fix already in a released tree.
+`cve@kernel.org` to request one for a fix already in a released tree, to get
+a reserved identifier before a fix exists, or to dispute one. It is not a
+place to report an unfixed vulnerability.

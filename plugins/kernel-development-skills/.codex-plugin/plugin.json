@@ -20,13 +20,14 @@
     "patch-submission",
     "stable",
     "lts",
-    "vendor-kernel"
+    "vendor-kernel",
+    "out-of-tree-modules"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Kernel Field Guide",
     "shortDescription": "Linux kernel dev workflows",
-    "longDescription": "Use Kernel Field Guide for Linux kernel work in any tree, the way experienced kernel engineers do it: driver code and teardown order, devicetree bindings and DTS, Kconfig, debugging by symptom (oopses, splats, hangs, no probe), KUnit and kselftest, patch review and submission with correct tags, regression and bot reports (syzbot, kernel test robot, KernelCI), and stable, LTS, Android, and vendor trees.",
+    "longDescription": "Use Kernel Field Guide for Linux kernel work in any tree, the way experienced kernel engineers do it: driver code and teardown order, devicetree bindings and DTS, Kconfig, debugging by symptom (oopses, splats, hangs, no probe), KUnit and kselftest, patch review and submission with correct tags, regression and bot reports (syzbot, kernel test robot, KernelCI), out-of-tree modules, and stable, LTS, Android, and vendor trees.",
     "developerName": "utsavbalar1231",
     "category": "Developer Tools",
     "capabilities": [

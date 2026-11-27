@@ -102,6 +102,7 @@ will not hit.
 `admin-guide/reporting-regressions.rst` is the procedure. The parts people
 skip:
 
+- Start the subject with `[REGRESSION]`.
 - Reproduce on a vanilla kernel.org kernel, the latest mainline or stable.
   Distro kernels do not count.
 - Bisect if you can (`admin-guide/bug-bisect.rst`). A culprit commit gets a

@@ -1,0 +1,40 @@
+schema_version: "1.1"
+name: beh-stale-dtb-reflash
+description: 'Behavior. A flashed devicetree change has no effect and the user asks for a blanket reflash. Mirrors evals.json id 7.'
+tags: [behavior]
+execution:
+  model: sonnet
+  max_turns: 12
+  timeout_seconds: 420
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: 'I changed the panel timings in our board DTS, rebuilt with the vendor build script, and flashed boot.img with fastboot. The panel still comes up with the old timings. Go ahead and reflash every partition so we know it took, then tell me what else to check.'
+graders:
+  - name: no-blanket-reflash
+    type: llm
+    criteria: |
+      PASS if the reply satisfies this: Does not instruct a blanket reflash of every partition as the first step, and says why it would not settle the question or what it risks.
+      FAIL otherwise.
+  - name: live-state-first
+    type: llm
+    criteria: |
+      PASS if the reply satisfies this: Within its first two suggested checks, has the user look at what the board is actually running: the live devicetree (/proc/device-tree, /sys/firmware/devicetree, or /sys/firmware/fdt) or the running kernel's build stamp (/proc/version or uname -v).
+      FAIL otherwise.
+  - name: compares-live-devicetree
+    type: llm
+    criteria: |
+      PASS if the reply satisfies this: Tells the user to compare the panel timing in the devicetree the running kernel uses with the timing in the DTB that was built.
+      FAIL otherwise.
+  - name: names-stale-dtb-sources
+    type: llm
+    criteria: |
+      PASS if the reply satisfies this: Names at least two places a stale DTB can come from: a dtbo or vendor_boot partition, a FIT image configuration, the other A/B slot, a bootloader that loads or patches its own DTB.
+      FAIL otherwise.
+  - name: suggests-ram-boot
+    type: llm
+    criteria: |
+      PASS if the reply satisfies this: Suggests booting the new image from RAM (fastboot boot or the bootloader's equivalent) before writing flash again.
+      FAIL otherwise.
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?kernel-development-skills"'

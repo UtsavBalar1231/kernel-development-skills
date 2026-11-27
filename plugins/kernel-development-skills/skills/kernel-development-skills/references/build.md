@@ -10,7 +10,8 @@ build wrappers.
 
 Defconfigs and fragments state intent. The `.config` in the output directory
 is what was built. Check it before claiming an option is on:
-`scripts/config --file <out>/.config -s FOO` prints `y`, `m`, `n`, or `undef`.
+`scripts/config --file <out>/.config -s FOO` prints the value (`y`, `m`, a
+number, a string), `n`, or `undef`.
 
 - After any edit to `.config`, by hand or by script, run `make olddefconfig`.
   An option whose `depends on` is unmet is dropped silently, so look again
@@ -26,13 +27,15 @@ is what was built. Check it before claiming an option is on:
   ```
 
 - Fragments: `make defconfig kvm_guest.config debug.config` applies each
-  `<name>.config` from `kernel/configs/` or `arch/$ARCH/configs/` with
-  `merge_config.sh`, then runs olddefconfig. The tree ships `debug.config`,
-  `kvm_guest.config`, `hardening.config`, `rust.config`, `tiny.config`,
-  `nopm.config`, and a few arch ones.
-- Your own fragment: `scripts/kconfig/merge_config.sh -m .config my.frag`, then
-  `make olddefconfig`. Read its output: `WARNING: Value requested for CONFIG_X
-  not in final .config` means a dependency overruled you.
+  `<name>.config` from `kernel/configs/` and `arch/$ARCH/configs/` (both,
+  when both have one) with `merge_config.sh -m`, then runs olddefconfig. The
+  tree ships `debug.config`, `kvm_guest.config`, `hardening.config`,
+  `rust.config`, `tiny.config`, `nopm.config`, and a few arch ones.
+- Your own fragment: `scripts/kconfig/merge_config.sh .config my.frag`. Run
+  without `-m`, it resolves the result itself and prints `WARNING: Value
+  requested for CONFIG_X not in final .config` for every request a dependency
+  overruled. With `-m`, and with `make <name>.config`, nothing is checked: run
+  `make olddefconfig` and confirm each option with `scripts/config -s`.
 - Compare two configs: `scripts/diffconfig .config.old .config`.
 - Changing a defconfig: `make savedefconfig` writes a minimal `defconfig` into
   the output directory. Diff it against `arch/$ARCH/configs/<name>_defconfig`
@@ -69,8 +72,8 @@ make <vendor>/<board>.dtb                 # one DTB; make dtbs for all of them
 - Clang: `make LLVM=1` uses clang, lld, and the LLVM binutils. Use
   `LLVM=-18` for versioned binaries and `LLVM=/path/to/llvm/` for a toolchain
   outside `PATH`. Pass the same `LLVM=` value to every invocation, because
-  Kconfig records compiler capabilities at config time and a mismatch builds a
-  config the compiler cannot honor.
+  Kconfig records the compiler it probed: a later `make` with a different one
+  silently reconfigures, and you build a `.config` you never looked at.
 - ccache only hits when the build timestamp is fixed:
   `KBUILD_BUILD_TIMESTAMP='' make LLVM=1 CC="ccache clang"`.
 - Install modules into a staging root instead of the host:
@@ -174,11 +177,11 @@ the toolchain, defconfig and fragments, output directory, and image packaging.
 Look for one before typing `make`:
 
 - `build.sh` or `envsetup.sh` plus a board or `lunch` step in a BSP checkout
-- Android: `build/build.sh` with `BUILD_CONFIG` on older branches, or Bazel
-  (Kleaf, through `tools/bazel`) in a kernel manifest checkout; targets differ
-  per branch, so read that checkout's Kleaf docs
+- Android: Bazel (Kleaf, through `tools/bazel`) in a kernel manifest checkout;
+  targets differ per branch, so read that checkout's Kleaf docs.
+  `build/build.sh` with `BUILD_CONFIG` exists only on old branches
 - Yocto: `bitbake virtual/kernel`, `bitbake -c menuconfig virtual/kernel`,
-  `devtool modify virtual/kernel`
+  `devtool modify <kernel recipe>`
 - Buildroot: `make linux-menuconfig` and `make linux-rebuild` from the
   Buildroot top directory
 

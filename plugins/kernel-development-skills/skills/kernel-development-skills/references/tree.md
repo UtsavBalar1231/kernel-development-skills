@@ -60,8 +60,9 @@ tree never adopted the upstream one.
 ## The release cycle
 
 - After each release, a merge window of about two weeks ends with `-rc1`.
-  Weekly `-rc` releases follow until about `-rc7`, then the release: 9 to 10
-  weeks in all (`Documentation/process/2.Process.rst`).
+  Weekly `-rc` releases follow, usually to between `-rc6` and `-rc9`, then
+  the release: two to three months per cycle
+  (`Documentation/process/2.Process.rst`).
 - Features reach mainline only through the merge window, and only from
   subsystem trees that already carried them. Maintainers close their next
   branches as it approaches: `net-next` is closed for the whole window, and the
@@ -106,14 +107,14 @@ Look for the wrapper before you run `make`:
 
 - BSP scripts at the repository root or a parent directory: `build.sh`,
   `envsetup.sh`, usually with a board or product selection step.
-- Android: `build/build.sh` with `BUILD_CONFIG=` on older branches, Kleaf
-  (Bazel) on newer ones.
-- Yocto: `bitbake virtual/kernel`, `bitbake -c menuconfig virtual/kernel`,
-  `bitbake -c diffconfig virtual/kernel` to turn your menuconfig changes into a
-  fragment, and `devtool modify <kernel-recipe>` for an editable source tree.
-  Check the Yocto manual for your release.
-- Buildroot: `make linux-menuconfig`, `make linux-update-defconfig`, and
-  `make linux-rebuild`, from the Buildroot top directory.
+- Android: Kleaf (Bazel, run through `tools/bazel`) on current branches.
+  `build/build.sh` with `BUILD_CONFIG=` exists only on old ones and is not
+  supported from Android 14 on.
+- Yocto: the kernel is a recipe (`bitbake virtual/kernel`), and the source
+  under `tmp/work*/` is a generated copy.
+- Buildroot: `make linux-rebuild` from the Buildroot top directory, with the
+  source unpacked under `output/build/`.
+- OpenWrt: the kernel is a patch series applied to a tree under `build_dir/`.
 
 When a wrapper exists, use it to configure, build, and check DTBs, and read it
 to find the `make` goal, toolchain, `O=` directory, and fragments it uses. A
@@ -124,20 +125,18 @@ its toolchain prefix and a separate `O=` directory, and say that you did.
 ## Config layering
 
 - Defconfigs and fragments state intent. The resolved `.config` in the build
-  output directory is what was built, and `/proc/config.gz` on the target is
-  what is running. Check the resolved file before claiming an option is on.
-- An option that silently disappears has an unmet `depends on`. `merge_config.sh`
-  prints `WARNING: Value requested for CONFIG_X not in final .config`. Search
-  for the symbol in `make menuconfig` (press `/`) to see the dependency it is
-  missing.
+  output directory is what was built, and `/proc/config.gz` on the target
+  (with `CONFIG_IKCONFIG_PROC`) is what is running. Check the resolved file
+  before claiming an option is on.
+- An option that silently disappears has an unmet `depends on`.
+  `merge_config.sh` run without `-m` prints `WARNING: Value requested for
+  CONFIG_X not in final .config`; with `-m`, and with `make <fragment>.config`,
+  nothing warns. Search for the symbol in `make menuconfig` (press `/`) to see
+  the dependency it is missing.
 
 ```bash
-make <fragment>.config                 # merge kernel/configs/ or arch/$ARCH/configs/<fragment>, then olddefconfig
-scripts/kconfig/merge_config.sh -m .config a.config b.config && make olddefconfig
-scripts/config --enable FOO --module BAR --disable BAZ && make olddefconfig
-scripts/config --state FOO             # y, m, n, or undef
-scripts/diffconfig old.config .config  # what actually changed
-make savedefconfig                     # minimal defconfig in the output dir; copy it over arch/*/configs/<name>
+scripts/config --file <out>/.config --state FOO   # the value, n, or undef, in the config that was built
+scripts/diffconfig old.config <out>/.config       # what actually changed
 ```
 
 Put a product or board change in its own fragment instead of the shared vendor

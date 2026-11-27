@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: pos-oot-module-vermagic
+description: 'Should trigger. Out-of-tree module refused by the product kernel.'
+tags: [trigger, should-trigger, train]
+execution:
+  model: sonnet
+  max_turns: 4
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: 'our out-of-tree touch driver builds fine against the SDK kernel directory but on the board insmod says "version magic 6.1.75-g3f2a1c9 SMP preempt mod_unload aarch64 should be 6.1.75 SMP preempt mod_unload aarch64". nothing in the driver changed since last week. what is going on and how do I stop it from happening again?'
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?kernel-development-skills"'

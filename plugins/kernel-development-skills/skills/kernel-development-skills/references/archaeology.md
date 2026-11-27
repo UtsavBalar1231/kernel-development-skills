@@ -49,7 +49,8 @@ git tag --contains <sha> | sort -V | head -1
 `vX.Y-rc1~...` means the commit arrived with the vX.Y merge window, and
 `vX.Y-rc4~...` means it came in as a fix later in that cycle. A stable
 backport has a different SHA. Find it by the upstream SHA, which the backport
-cites in its `commit <sha> upstream.` line, or by subject:
+cites as `commit <sha> upstream.` or `[ Upstream commit <sha> ]`, or by
+subject:
 
 ```bash
 git log --oneline --grep=<upstream-sha> stable/linux-6.1.y
@@ -129,11 +130,12 @@ When no MAINTAINERS entry matches, `get_maintainer.pl` falls back to recent
 committers by default. Those people can review, but they cannot apply the
 patch. `--nogit-fallback` turns the guessing off, so you can see that nobody
 formally owns the file. The trailer query shows who actually reviews in the
-area.
+area. Since v7.4 the script lists linux-kernel@vger.kernel.org only when no
+matching entry has a list of its own; older copies add it to every patch.
 
 | MAINTAINERS field | What it tells you |
 | --- | --- |
-| `M:` | who applies patches |
+| `M:` | the maintainers to mail; one of them applies the patch |
 | `R:` | designated reviewers; Cc them |
 | `L:` | the list the patch has to reach |
 | `S:` | `Supported`, `Maintained`, `Odd Fixes`, `Orphan`, `Obsolete`. Odd Fixes or Orphan means slow or no review, so route through the parent subsystem |
@@ -142,8 +144,10 @@ area.
 | `F:`, `X:`, `N:`, `K:` | the files, exclusions, path regexes, and content regexes the entry covers |
 | `B:`, `C:`, `W:`, `Q:` | bug tracker, chat, web page, patchwork |
 
-`grep '^P:' MAINTAINERS` lists every subsystem profile. Many are in-tree
-`Documentation/process/maintainer-*.rst` files, and some are URLs.
+`grep '^P:' MAINTAINERS` lists every subsystem profile. Most are in-tree
+`.rst` files, many of them `Documentation/process/maintainer-*.rst`, and some
+are URLs. `scripts/get_maintainer.pl --sections -f <file>` prints the whole
+entry for a file, `P:` line included.
 
 For the subject prefix, use what the maintainer has actually been applying,
 not something built from the path: `git log --oneline -10 -- <file>`.
@@ -157,10 +161,10 @@ not something built from the path: `git log --oneline -10 -- <file>`.
   git log --oneline --diff-filter=A -- 'drivers/iio/adc/*.c' | head   # newest drivers in the directory
   ```
 
-- Copying an old driver imports patterns reviewers now reject: `.remove_new`,
-  integer GPIOs, `SIMPLE_DEV_PM_OPS()`, open-coded unwinds. Old drivers stay in
-  the tree because nobody converted them, not because anyone endorses their
-  style.
+- Copying an old driver imports patterns reviewers now reject: integer GPIOs,
+  `SIMPLE_DEV_PM_OPS()`, open-coded unwinds, and, from a vendor or pre-v6.13
+  tree, `.remove_new`. Old drivers stay in the tree because nobody converted
+  them, not because anyone endorses their style.
 - Read the review thread of the sibling's first version. The maintainer's
   complaints there are the ones you will get.
 
@@ -177,10 +181,10 @@ not something built from the path: `git log --oneline -10 -- <file>`.
 
 - `git grep -ln '<term>' Documentation/` in the target tree. Vendor trees and
   old releases differ from docs.kernel.org.
-- The bundled `python3 scripts/index_kernel_docs.py <kernel_root> [--out DIR]`
-  builds a route map and a JSONL index of the tree's `Documentation/`, then
-  prints both paths. Query the JSONL with `rg` or `jq` rather than reading it
-  whole.
+- `python3 <skill-dir>/scripts/index_kernel_docs.py <kernel_root> [--out DIR]`,
+  bundled in the directory that holds this skill's SKILL.md, builds a route
+  map and a JSONL index of the tree's `Documentation/`, then prints both
+  paths. Query the JSONL with `rg` or `jq` rather than reading it whole.
 - Docs move between releases. `kgdb.rst` and `gdb-kernel-debugging.rst` moved
   from `Documentation/dev-tools/` to `Documentation/process/debugging/` in
   v6.14. Per-architecture docs moved under `Documentation/arch/` gradually
