@@ -31,16 +31,21 @@ the review.
 6. ABI and devicetree surfaces.
 7. Evidence: what was run, on what hardware, and what was not tested.
 
-Before reading deeply, let the machines object:
+Run tree helpers and builds only in a trusted or isolated checkout.
+For a single commit:
 
 ```bash
-git diff --check
+git show --check <commit>
 scripts/checkpatch.pl --strict -g <commit>
+# With that commit checked out
 make W=1 C=1 drivers/foo/foo.o                    # new warnings, sparse
-git rebase -x 'make -j"$(nproc)" drivers/foo/' <base>   # every commit builds
 ```
 
-`python3 <skill-dir>/scripts/check_kernel_api_patterns.py <files or patch>`,
+For a series, build and link each revision in a disposable checkout.
+Verify each prerequisite lands before its first use. Check built-in callers
+with modular or missing providers. Record unresolved cross-tree dependencies.
+
+`python3 <skill-dir>/scripts/check_kernel_api_patterns.py --brief <files or patch>`,
 bundled in the directory that holds this skill's SKILL.md, flags deprecated
 APIs with the release each change landed in. Give it the `.patch` or `b4 am`
 `.mbx` directly: it scans only the added lines and reports post-patch line

@@ -73,14 +73,25 @@ acquisition (`drivers/base/dd.c`). Consequences:
 - Keep probe either fully devm-managed, or devm for a strict prefix followed by
   manual steps. A manual step in the middle of devm acquisitions inverts the
   teardown order.
-- Devres frees memory and releases resources. It does not cancel work, stop
-  timers, quiesce DMA, or order hardware shutdown. Stop the source first (the
-  IRQ), then `disable_work_sync()` (since v6.10; it also blocks requeueing) or
-  `cancel_work_sync()`, then `timer_shutdown_sync()` (since v6.2), then free.
+- Map each producer before draining work. A timer can queue work just after
+  `cancel_work_sync()` returns, and the work can rearm the timer. Quiesce
+  external producers first. For this cycle use `timer_shutdown_sync()` (since
+  v6.2) before draining the work. On older trees, serialize a stopping flag
+  with every check and rearm under the same lock, then outside that lock
+  call `del_timer_sync()` and `cancel_work_sync()`. Check the target's
+  `kernel/time/timer.c` and `Documentation/driver-api/basics.rst`. Never
+  wait holding a lock the callback needs. Quiesce DMA before freeing buffers.
 - `remove()` cannot fail. Its return type is `void` on current trees (see the
   table below), and on older trees the return value is ignored anyway.
 - `.shutdown` runs on reboot and kexec: stop DMA and interrupts, free nothing.
-- Prove it with an unbind/bind loop and a module unload under KASAN.
+- Probe and remove hold the lock of their own device only (`drivers/base/dd.c`;
+  the parent's as well where `need_parent_lock` is set, as for USB interfaces).
+  Two devices of one driver probe and unbind in parallel. State they share, such as
+  a "last one frees it" counter, needs its own lock around both the count and
+  the action that follows from it.
+- Prove it with an unbind/bind loop and a module unload under KASAN. When there
+  are two devices, unbind both at the same moment as well: one after the other
+  never shows that race.
 
 ## Use the subsystem, not a private interface
 

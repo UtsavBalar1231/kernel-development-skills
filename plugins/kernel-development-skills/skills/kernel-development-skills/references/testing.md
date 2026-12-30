@@ -15,8 +15,10 @@ without its hardware; evidence a maintainer accepts; say what you did not test.
 | error paths do not leak, double free, or crash | fault injection, under KASAN and kmemleak |
 | hostile input cannot crash it | syzkaller, or the reproducer from a syzbot report |
 
-A test that only exercises the success path proves little. Most driver bugs
-live in probe failure, unbind, and suspend.
+Exercise probe failure, unbind and suspend. For a new interface check
+invalid inputs, boundary values and the state after a rejected operation.
+Record a positive indication that the changed path ran and a separate
+completion marker. An interrupted run or a skipped case proves no fix.
 
 ## Writing a KUnit test
 
@@ -154,8 +156,13 @@ fault types you want (`CONFIG_FAILSLAB`, `CONFIG_FAIL_PAGE_ALLOC`,
   	sh -c "echo $n > /proc/self/fail-nth; echo <dev> > /sys/bus/platform/drivers/foo/bind"
   	echo <dev> > /sys/bus/platform/drivers/foo/unbind 2>/dev/null
   done
-  dmesg | grep -E 'KASAN|kmemleak|WARNING|BUG'
+  dmesg | grep -E 'KASAN|WARNING|BUG'
+  for i in 1 2; do sleep 5; echo scan > /sys/kernel/debug/kmemleak; done
+  cat /sys/kernel/debug/kmemleak
   ```
+
+  kmemleak scans only every ten minutes by itself and skips objects younger
+  than five seconds, so a leak never shows without the wait and the scan.
 
   A write to `bind` probes synchronously in the writing task, so the count
   covers the whole probe function. Allocations that probe hands to a work item
@@ -198,19 +205,30 @@ fault types you want (`CONFIG_FAILSLAB`, `CONFIG_FAIL_PAGE_ALLOC`,
 
 ## Evidence a maintainer accepts
 
+Confirm the running kernel build, loaded modules and live DT against the
+expected artifacts on each trial. Match the original reset conditions.
+Warm resets can retain regulator or peripheral state and mask cold-start
+bugs. Obtain explicit authorization before power interruption or reboot
+and confirm a recovery route. Compare equivalent cold starts before and
+after, recording power removal, bootloader setup and recovery. Without
+these runs, limit conclusions to the tested reset mode.
+
 - Probe: `dmesg | grep -i foo` showing the bind with no deferral and no
   warnings, and the device under `/sys/bus/<bus>/drivers/foo/`.
 - Resources as the kernel sees them: `/sys/kernel/debug/regulator/regulator_summary`,
   `/sys/kernel/debug/clk/clk_summary`, `/sys/kernel/debug/gpio`,
   `/sys/kernel/debug/pinctrl/`, and an interrupt count in `/proc/interrupts`
   that moves when the device should interrupt.
-- Bus views: `i2cdetect -y <N>` (`UU` means a driver owns the address),
-  `i2cdump`, `lspci -k` (driver in use), `lsusb -t`, `ethtool -i` and `-S`,
-  `v4l2-ctl --all`, `media-ctl -p`.
+- Inspect `/sys/bus/i2c/devices/` first. Avoid blind I2C probes and register
+  dumps, which can alter device state. Other bus views include `lspci -k`,
+  `lsusb -t`, `ethtool -i` and `-S`, `v4l2-ctl --all` and `media-ctl -p`.
+- For a fix, the same test failing without the patch and passing with it, on
+  kernels that differ in nothing else. A test that never failed proves nothing,
+  and neither does a clean run that did not reach the changed line.
 - Before and after for anything touching power or lifetime: runtime PM state
   in `/sys/devices/.../power/runtime_status`, a suspend cycle with
   `rtcwake -m mem -s 10`, and a 100-iteration unbind/bind loop under KASAN and
-  kmemleak that ends with no splat and no leak.
+  kmemleak (scan it by hand at the end) with no splat and no leak.
 
 ## Say what you did not test
 

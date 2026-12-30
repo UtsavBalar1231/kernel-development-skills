@@ -10,17 +10,12 @@ published history.
 
 ## Series shape
 
-- One logical change per patch. A refactor, a fix, and a feature are three
-  patches, in that order, because a fix buried behind a refactor cannot be
-  backported on its own. Mark a pure refactor with "No functional change
-  intended." so reviewers know what to verify.
-- Every commit builds and boots, so `git bisect` keeps working for the next
-  person. Prove it instead of assuming:
-
-  ```bash
-  git rebase -x 'make -j"$(nproc)" W=1 drivers/iio/adc/' origin/master
-  ```
-
+- Keep the fix independent of optional refactoring so stable can pick it
+  alone. Isolate necessary preparation and name the dependency. Follow the
+  receiving tree's order. XFS puts fixes before cleanups
+  (`Documentation/filesystems/xfs/xfs-maintainer-entry-profile.rst`).
+- For a linear series use `git rev-list --reverse <base>..<head>` and link
+  each revision in a disposable checkout. Keep every step bisectable.
 - Split by who applies it. dt-bindings, driver, DTS, and defconfig usually land
   through different trees (DT and subsystem maintainers, the subsystem tree, the
   SoC tree). Order them binding, driver, DTS, defconfig, so no patch references
@@ -77,9 +72,7 @@ Closes: https://lore.kernel.org/r/<message-id>
 Generate `Fixes:` instead of typing it:
 
 ```bash
-git config core.abbrev 12
-git config pretty.fixes 'Fixes: %h ("%s")'
-git log -1 --pretty=fixes <sha>
+git log -1 --abbrev=12 --format='Fixes: %h ("%s")' <sha>
 ```
 
 - `Reported-by:` is for bugs, not feature requests, and is followed directly
@@ -183,6 +176,13 @@ Run the two dry runs freely. A real `b4 send` or `git send-email` reaches
 public lists that cannot unsend, so run it only after the user says yes to
 that exact series and recipient list.
 
+On the day you send, search lore once more for the file, the function, and the
+part number (`https://lore.kernel.org/all/?q=dfn:drivers/foo/bar.c`). Weeks
+pass between writing and sending, and somebody else may have posted the same
+fix; then a review or a `Tested-by:` of theirs helps more than a second patch.
+Read the recipient list too: `get_maintainer.pl` also matches keywords, and it
+lists addresses that bounce.
+
 `b4 send` uses the git `[sendemail]` SMTP settings when present. Without SMTP,
 set `b4.send-endpoint-web` to `https://lkml.kernel.org/_b4_submit` and
 register once with `b4 send --web-auth-new`, then `--web-auth-verify`.
@@ -204,6 +204,11 @@ resort for a patch with no subsystem list (`submitting-patches.rst`); copies of
 `get_maintainer.pl` older than v7.4 add it to everything.
 
 ## Timing and revisions
+
+Compare versions with `git range-diff <old-base>..<v1> <new-base>..<v2>`.
+Check unmatched, reordered and changed patches against the prior review.
+Match by intent when a split or squash confuses the pairing. Record which
+concerns were fixed or remain open and retest altered paths on the new base.
 
 - During the two-week merge window, maintainers take fixes only; new features
   wait. Many subsystem trees stop taking features earlier (kvm-x86 closes

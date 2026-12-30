@@ -11,6 +11,11 @@ before: bisect; tracing toolbox; debug kernels; post-mortem.
 
 ## Get the evidence first
 
+Keep raw logs local. Start with
+`python3 <skill-dir>/scripts/filter_kernel_log.py <log>` and expand
+with `--line N --context N` around suspect lines. A filter can miss a
+silent hang or a subsystem-specific diagnostic.
+
 - The whole log from boot, as text: `dmesg`, `journalctl -k -b -1` for the
   previous boot, or the serial console. A photo of a screen loses the first
   oops, which is the one that matters.
@@ -131,6 +136,12 @@ echo l > /proc/sysrq-trigger   # backtrace of every active CPU
 cat /proc/<pid>/stack
 ```
 
+A machine that freezes at once, with no message at all, often read a register
+of a block whose clock or power domain was off: many SoCs stall the bus for
+good. Suspect the last access before the silence, `devmem`, debugfs register
+dumps, and `/sys/kernel/debug/regmap` included, and check `clk_summary` and
+`runtime_status` before reading.
+
 When it does not answer, send sysrq over the serial console (break, then the
 key), or make the detectors panic (`softlockup_panic=1`, `hung_task_panic=1`)
 and capture with pstore or kdump. Suspect a deadlock: build with
@@ -192,9 +203,18 @@ to time each device's suspend and resume callback.
 
 For runtime PM, read `/sys/devices/.../power/runtime_status`, and
 `runtime_usage` on a kernel with `CONFIG_PM_ADVANCED_DEBUG`. A usage count
-that never returns to zero is a missing put.
+that never returns to zero warrants tracing active clients and matching
+gets to puts. Check normal idle behavior before calling it a leak.
 
 ## Slow or high latency
+
+Measure first. Define one user-visible metric and a cost such as CPU time
+or power. Keep workload, build flags, governor, thermal conditions and
+background load comparable. Alternate baseline and candidate after warmup.
+For a repeatable command, `perf stat -r 5 -- <workload>` gives an initial
+estimate of variation. Keep individual timings for tail latency. Report
+sample count and spread. If the gain is lost in noise, say so. Use tracing
+to explain a difference and remeasure without tracing.
 
 - CPU time: `perf top`, `perf record -g`, then `perf report`.
 - Scheduling and locks: `perf sched latency`, `perf lock contention`.
@@ -207,23 +227,29 @@ that never returns to zero is a missing put.
 
 ## Worked before: bisect
 
+Reproduce the bad result and confirm the good one with the same test.
+Use a disposable checkout, with the reviewed runner and seed config outside
+the bisected tree. Isolate untrusted builds. Check both endpoints through
+the runner before automation.
+
 ```bash
 git bisect start <bad> <good>
-cp .config ../bisect.config
-# each step: cp ../bisect.config .config && make olddefconfig, build, boot, test
-git bisect run ./test.sh       # exit 0 good, 125 skip, 1 to 127 otherwise bad
-git bisect skip                # this step fails for an unrelated reason
-git bisect log > bisect.log
+git bisect run ../test.sh
+git bisect log > ../bisect.log
+git bisect reset
 ```
 
-- Hold the config fixed; `olddefconfig` gives new symbols their defaults
-  instead of prompting.
-- A flaky reproducer makes bisect lie. Run each step several times before
-  marking it good.
-- `git bisect start --first-parent` finds which merge brought the bug in, which
-  is the quickest first pass across a merge window.
-- Confirm the culprit by reverting it on top of the bad commit. If the bug
-  stays, the bisect was wrong.
+Have the script restore the seed config, resolve it with `make olddefconfig`
+or the tree wrapper, build, verify the booted image and exercise the path.
+Exit 0 for good, 1 for the target failure, 125 for an untestable revision.
+Abort on infrastructure errors. In particular, 126 and 127 count as bad.
+For intermittent failures, decide on repetitions in advance and skip
+inconclusive samples. Skips can leave multiple candidates.
+
+Read the result before attributing blame. Retest parent and candidate.
+Check whether reverting the change on the bad tip restores the behavior.
+Consider interactions with later commits if the revert alone fails.
+See `Documentation/admin-guide/verify-bugs-and-bisect-regressions.rst`.
 
 ## Tracing toolbox
 

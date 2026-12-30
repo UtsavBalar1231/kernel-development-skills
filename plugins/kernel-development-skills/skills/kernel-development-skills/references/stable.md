@@ -117,6 +117,12 @@ linux-stable clone only finds mainline tags. Grep the message instead.
   correct upstream and wrong in the old function, outside the conflict.
 - If upstream factored code into a helper, the old tree may need the fix in
   every place the helper replaced. `git grep` for the pattern.
+- Check helper semantics at the target revision. For example,
+  `timer_shutdown_sync()` (since v6.2) prevents rearming. On an older tree,
+  `del_timer_sync()` alone lets concurrent work arm the timer again after
+  deletion. Read `kernel/time/timer.c`, trace every producer, serialize all
+  rearm sites against shutdown and drain timer then work before freeing state.
+  Exercise removal with work and timer activity in flight.
 - Compare your result to the original side by side:
 
   ```bash

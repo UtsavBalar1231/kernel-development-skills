@@ -314,3 +314,11 @@ https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6	official d
 https://arxiv.org/abs/2611.13709	paper	2026-11-10	secondary	watch	Compliance with agent instruction files: one concrete behavior per rule
 https://github.com/masoncl/review-prompts	repository	2026-11-17	secondary	watch	Kernel review prompts: false-positive guide, per-subsystem notes
 https://github.com/sashiko-dev/sashiko	repository	2026-11-28	secondary	watch	Agentic kernel patch review service referenced by maintainer-netdev.rst
+https://github.com/sashiko-dev/sashiko/blob/main/docs/benchmarking.md	repository	2026-12-30	primary	promote	Source of the bug cases in evals/review (Apache-2.0)
+https://cloud.google.com/blog/products/application-development/lessons-from-building-sashiko-an-agentic-code-review-system	article	2026-11	secondary	promote	Split finding from verifying; passes list what they ruled out; benchmark before intuition
+https://docs.kernel.org/dev-tools/context-analysis.html	official docs	2026-12-30	primary	promote	Compile-time lock checking with Clang, since v7.0
+https://lore.kernel.org/lkml/20261211042531.621264-1-sashal@kernel.org/	mail	2026-12-10	primary	watch	agents/skills in the kernel tree, in linux-next only
+https://b4.docs.kernel.org/en/latest/maintainer/review.html	official docs	2026-12-30	primary	watch	b4 review: external checks and review agents
+https://github.com/paulmckrcu/perfbook	book	2026-12-30	primary	promote	How many clean runs show that an intermittent bug is fixed
+https://lwn.net/Articles/1099594/	article	2026-10-12	secondary	promote	2026 Maintainers Summit on AI review and trust
+https://docs.kernel.org/process/maintainer-kvm-x86.html	official docs	2026-12-30	primary	promote	Tests, reproducers, and message order that differ from other trees

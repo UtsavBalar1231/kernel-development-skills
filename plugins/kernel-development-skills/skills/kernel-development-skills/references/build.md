@@ -144,13 +144,17 @@ debugger for free, and cannot brick anything.
 
 ## Build checks reviewers expect
 
-- Every commit builds, not just the tip, so bisect stays usable:
-
-  ```bash
-  git rebase -x 'make -j"$(nproc)" W=1 drivers/iio/adc/' <base>
-  ```
-
-  The rebase stops at the first commit that fails.
+- Walk a linear series with `git rev-list --reverse <base>..<head>`.
+  Build each revision in a clean disposable checkout with the same input
+  config. Isolate unfamiliar code from credentials and the network. A Git
+  worktree alone shares privileges and configuration with its source.
+  Link the kernel and modules. A successful object build can hide an
+  unresolved symbol. Report the first failing commit and any untested range.
+- Introduce a helper before its first user or fold the two together. A
+  built-in caller cannot link to a module-only implementation. For an
+  optional provider, check the disabled stub and the legal combinations
+  in `Documentation/kbuild/kconfig-language.rst`. Compare the resolved
+  configurations with `scripts/diffconfig` to confirm each was exercised.
 - `W=1` adds warnings worth fixing and runs kernel-doc in `-none` mode on
   every compiled file. `W=2` is noisier and adds `-Wall` to kernel-doc; `W=3`
   is mostly noise. Combine levels as `W=12`. Fix every warning your change
@@ -162,6 +166,12 @@ debugger for free, and cannot brick anything.
   exposes section mismatches (`__init` code called after boot) and missing
   `EXPORT_SYMBOL`s. The `=n` build exposes callers in other code that need
   `IS_ENABLED()` or header stubs.
+- Exercise locking changes with `CONFIG_PROVE_LOCKING`. Since v7.0,
+  `CONFIG_WARN_CONTEXT_ANALYSIS=y` also checks annotated locking contracts
+  at compile time. Opt in with `CONTEXT_ANALYSIS_<file>.o := y` in the
+  Makefile. Check `lib/Kconfig.debug` for toolchain requirements (Clang
+  22.1, raised to 23 since v7.2). On older trees rely on runtime lockdep
+  and examine error exits by hand.
 - `make allmodconfig` on at least one 64-bit arch catches `depends on`
   mistakes and code that only compiles on your arch.
 - `make checkstack` lists the largest stack frames. A new entry near the top
