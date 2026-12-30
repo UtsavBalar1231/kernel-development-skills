@@ -64,3 +64,24 @@ and the excerpt in `captures/source.txt` are copyright 2009 emlix GmbH,
 Oskar Schirmer and 2019 Trent Piepho. They and the test module
 `demo_test.c` use [GPL-2.0-only](COPYING). The guest initializer and
 shell scripts use the [repository license](../../LICENSE).
+
+## Measure the context cost of a verdict
+
+After building the demo above, run these from the repository root.
+
+```sh
+just context
+node tools/check-proof.cjs
+```
+
+This maintainer check uses the tokenizer installed by `just context`. It runs
+12 fresh QEMU boots in sequence and reads the original serial logs to check
+each fraction, marker, exit status and verdict. The unchanged broken module
+must yield `NOT FIXED`, two fixed modules must yield `NOT REPRODUCED`,
+and a missing module must yield `INVALID`. A working pair alone can yield
+`SUPPORTED`. Each brief response must fit 500 tokens. Inspect `.build/check-*/`
+locally if a check fails. Counts include the output directory printed by
+the helper, so they vary with the path and guest.
+
+The comparison measures the text an agent could load from a run. It does
+not measure a bill or assume that another reviewer would read every log.
