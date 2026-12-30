@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Usage · Kernel Field Guide</title>
+  <meta name="description" content="Choose a review depth and compare historical review cost, latency and defect recall.">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="brand" href="index.html">Kernel Field Guide</a>
+  <nav aria-label="Main">
+    <a href="index.html">Field notes</a>
+    <a href="usage.html" aria-current="page">Usage</a>
+    <a href="index.html#install">Install</a>
+    <a href="https://github.com/UtsavBalar1231/kernel-development-skills">GitHub</a>
+  </nav>
+</header>
+<main id="main">
+  <div class="hero">
+    <div>
+      <p class="edition">No. 02 &nbsp; / &nbsp; Usage</p>
+      <h1>How much does it use?</h1>
+    </div>
+    <div>
+      <p class="lead">Start with one reviewer. A targeted lookup can take a few lines of source. Four independent readers can each spend a full session investigating the same patch.</p>
+    </div>
+  </div>
+  <nav class="index" aria-label="On this page">
+    <a href="#depth">01 Choose a scope</a>
+    <a href="#cost">02 Review costs</a>
+    <a href="#context">03 Context size</a>
+    <a href="#measure">04 Measure a session</a>
+  </nav>
+  <section id="depth">
+    <p class="number">01 &nbsp; / &nbsp; Scope</p>
+    <div>
+      <h2>Ask for the smallest useful check</h2>
+      <p><strong>Lookup.</strong> “Find where this symbol is defined and show the dependencies. Stop there.” Use a narrow search for the relevant configuration or API. No build or delegation is needed.</p>
+      <p><strong>Standard review.</strong> “Review this commit for bugs. Keep it to one reviewer and show the deciding lines.” This is the default. Ask for the full record of dismissed concerns only when you need it.</p>
+      <p><strong>Deep review.</strong> “Check whether the interrupt handler can still run after teardown. Use two independent readers at most.” Give each reader a distinct question. A host without delegation can check each path in turn, but a self-check does not establish independent agreement.</p>
+      <p><strong>Series review.</strong> Name the range and what you need checked at each revision. If the budget covers only part, require the reviewer to identify uncovered commits. A large series need not trigger a separate team for every commit.</p>
+      <p>Instructions can guide the agent. Only your host can enforce hard spending or tool limits. Keep the model you already use unless a controlled comparison gives you a reason to change.</p>
+    </div>
+  </section>
+  <section id="cost">
+    <p class="number">02 &nbsp; / &nbsp; Measurements</p>
+    <div>
+      <h2>What the candidate costs</h2>
+      <p>On 30 December 2026 we ran 100 paired questions in Claude Code 2.1.358 with Sonnet 5.6. Each setup passed 89. Median elapsed time was 12 seconds in both. No run launched another agent.</p>
+      <table>
+        <caption>Estimated model charges, excluding grading</caption>
+        <thead><tr><th scope="col">Scope</th><th scope="col">Without</th><th scope="col">With skills</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">40 routine questions, median</th><td>$0.03125</td><td>$0.03273</td></tr>
+          <tr><th scope="row">40 routine questions, 90th percentile</th><td>$0.03702</td><td>$0.04559</td></tr>
+          <tr><th scope="row">All 100 questions, total</th><td>$3.43</td><td>$3.96</td></tr>
+        </tbody>
+      </table>
+      <p>The model answered all 20 short lookup questions correctly without invoking a skill. It also skipped 18 other expected activations. One run per question cannot establish a quality gain. These are text tasks, so the figures tell us little about the cost of reviewing a large patch series or debugging hardware.</p>
+      <h2>What the earlier reviews cost</h2>
+      <p>In one historical run, the multi-reader procedure found three more known bugs than the baseline and cost about five times as much per patch. That tradeoff informed the move to a single reviewer by default.</p>
+      <table>
+        <caption>Second Sonnet run, 28 mainline commits, 24 known bugs</caption>
+        <thead><tr><th scope="col">Setup</th><th scope="col">Mean cost</th><th scope="col">Mean time</th><th scope="col">Bugs listed</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">No plugin</th><td>$0.22</td><td>49 s</td><td>14</td></tr>
+          <tr><th scope="row">Version 0.4.4</th><td>$0.25</td><td>51 s</td><td>14</td></tr>
+          <tr><th scope="row">Early multi-reader</th><td>$1.17</td><td>120 s</td><td>17</td></tr>
+        </tbody>
+      </table>
+      <p>Costs are model estimates in US dollars, excluding the grader. Subscription accounting varies by provider. The grader scored the final findings. On the held subset the same run found 11 of 13 bugs against 9 without the plugin. In the first run the multi-reader procedure found 9 against 10.</p>
+      <p>The author had seen the labels. Results are exploratory. Additional findings on patches without known fixes still require adjudication. These numbers cannot establish a reliable advantage or predict the cost of the current standard review.</p>
+      <p>Of the 13 development cases in the second multi-reader run, 12 used delegation. The agent started 43 assistants in total. Shell commands accounted for roughly 89% of the recorded tool-result characters. This is one reason to extract the first useful diagnostic and retain the full log locally.</p>
+      <p><a href="https://github.com/UtsavBalar1231/kernel-development-skills/tree/main/plugins/kernel-development-skills/evals/review">Review benchmark and attribution</a></p>
+    </div>
+  </section>
+  <section id="context">
+    <p class="number">03 &nbsp; / &nbsp; Context</p>
+    <div>
+      <h2>Discovery and activation</h2>
+      <p>Hosts that support progressive loading can list skill names and descriptions before opening a skill. Activation brings in its instructions. References, source reads, helper output and follow-up messages add to the working context.</p>
+      <table>
+        <caption>Static estimates with o200k_base, 1.0 draft against design limits</caption>
+        <thead><tr><th scope="col">Text measured</th><th scope="col">Earlier</th><th scope="col">1.0</th><th scope="col">Limit</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Discovery, all three</th><td>504</td><td>226</td><td>300</td></tr>
+          <tr><th scope="row">Development</th><td>3,884</td><td>1,461</td><td>1,500</td></tr>
+          <tr><th scope="row">Review</th><td>1,947</td><td>923</td><td>1,200</td></tr>
+          <tr><th scope="row">Verification</th><td>1,921</td><td>883</td><td>1,100</td></tr>
+        </tbody>
+      </table>
+      <p>Discovery counts only names and descriptions, including their field labels. Each complete skill file already includes its metadata. Run <code>node tools/check-context.cjs</code> in the repository with <code>tiktoken@1.0.22</code> installed under <code>tools/</code> to remeasure the current draft. A different tokenizer, a host that loads entire directories or an attached tool catalog changes what reaches the model.</p>
+      <p>Use <code>--brief</code> on the triage, API, series and proof helpers for short output. Inspect omitted details when they could change the decision. Keep full logs outside the conversation until needed.</p>
+    </div>
+  </section>
+  <section id="measure">
+    <p class="number">04 &nbsp; / &nbsp; Local check</p>
+    <div>
+      <h2>Measure a task you do often</h2>
+      <ol>
+        <li>Pick a familiar change. Write down what a correct answer must contain before testing.</li>
+        <li>Run the same request in fresh sessions with and without the skill. Keep the model, reasoning effort, repository revision, tool access and time limit fixed.</li>
+        <li>Use your host's usage report. Include child sessions and retries once. Separate cache reads, cache writes and output where available. Mark missing counters as unknown.</li>
+        <li>Compare correct outcomes first. Divide the total spend, including failed attempts, by the number of successful tasks. With no successes, report the failures and total spend.</li>
+      </ol>
+      <p>The skills have no telemetry. Your host may process prompts and tool output remotely. Keep raw traces private and remove sensitive values before sharing results.</p>
+      <p><a href="index.html#review">Return to the patch review example</a></p>
+    </div>
+  </section>
+</main>
+<footer>
+  <span>Kernel Field Guide &nbsp; / &nbsp; Edition 1.0</span>
+  <a href="#main">Back to top</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,20 @@
+/* Local OFL 1.1 originals from geist@1.10.0 and
+   @fontsource-variable/rethink-sans@6.0.0. Licenses are in fonts/. */
+@font-face {
+  font-family: "Geist Serif";
+  src: url("fonts/GeistSerif-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Rethink Sans";
+  src: url("fonts/rethink-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}

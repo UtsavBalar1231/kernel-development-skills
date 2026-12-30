@@ -1,0 +1,155 @@
+1
+00:00:00,400 --> 00:00:05,540
+A serial port runs a little fast.
+
+2
+00:00:05,600 --> 00:00:09,440
+How do you trace that back to a kernel patch?
+
+3
+00:00:09,500 --> 00:00:13,140
+Start with the clock divider.
+
+4
+00:00:13,200 --> 00:00:16,140
+Say we want a ratio of five to four.
+
+5
+00:00:16,200 --> 00:00:20,040
+Both fields can hold values up to four.
+
+6
+00:00:20,100 --> 00:00:24,340
+Five won't fit. So which fraction gets us
+closest?
+
+7
+00:00:26,350 --> 00:00:31,640
+In Kernel Field Guide, start by pinning the
+revision.
+
+8
+00:00:31,700 --> 00:00:37,240
+Compare the Linux patch with its parent.
+
+9
+00:00:37,300 --> 00:00:41,370
+We can narrow our search to a small helper in
+the math library.
+
+10
+00:00:41,430 --> 00:00:43,840
+It chooses a fraction within those limits.
+
+11
+00:00:47,000 --> 00:00:49,940
+Ask your agent to review that change.
+
+12
+00:00:50,000 --> 00:00:55,740
+One reviewer can follow the calculation here.
+
+13
+00:00:55,800 --> 00:01:00,390
+Read the loop and check what happens when the
+next fraction exceeds the limit.
+
+14
+00:01:02,850 --> 00:01:07,320
+The old code settles for one over one.
+
+15
+00:01:07,380 --> 00:01:11,140
+But four thirds is closer to five quarters.
+
+16
+00:01:11,200 --> 00:01:14,370
+The patch checks that extra candidate before
+returning.
+
+17
+00:01:15,250 --> 00:01:18,400
+Now let's test it.
+
+18
+00:01:18,600 --> 00:01:22,900
+Keep the input and the limits identical.
+
+19
+00:01:23,000 --> 00:01:26,600
+Run the same check against both versions of
+the helper.
+
+20
+00:01:27,400 --> 00:01:30,600
+First we check that the module ran.
+
+21
+00:01:31,240 --> 00:01:34,400
+Then compare the answer with four thirds.
+
+22
+00:01:35,300 --> 00:01:41,940
+The old version misses. The patched version
+gets it right.
+
+23
+00:01:42,000 --> 00:01:47,640
+The verification tool pairs those runs and
+counts matching failures.
+
+24
+00:01:47,700 --> 00:01:51,620
+We can inspect the original logs if we need
+more detail.
+
+25
+00:01:51,680 --> 00:01:54,590
+For this case, the arithmetic checks out.
+
+26
+00:01:57,550 --> 00:02:02,940
+Now watch what happens if we lose the evidence
+that the calculation ran.
+
+27
+00:02:03,000 --> 00:02:06,940
+Even a clean exit leaves us with an invalid
+test.
+
+28
+00:02:07,000 --> 00:02:10,940
+That's a useful result.
+
+29
+00:02:11,000 --> 00:02:14,370
+It tells us to fix the experiment before we
+draw a conclusion.
+
+30
+00:02:15,320 --> 00:02:17,090
+We still have a question for the bench.
+
+31
+00:02:17,150 --> 00:02:19,690
+What's the actual baud rate on the serial
+port?
+
+32
+00:02:26,900 --> 00:02:29,800
+Pass along the revision, the result, that open
+question.
+
+33
+00:02:29,900 --> 00:02:33,000
+The next engineer can pick up right there.
+
+34
+00:02:40,230 --> 00:02:42,890
+Install Kernel Field Guide, open your kernel
+tree,
+
+35
+00:02:42,950 --> 00:02:45,440
+and start with the change you're working on.
+

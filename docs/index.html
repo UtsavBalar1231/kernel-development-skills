@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kernel Field Guide · Field notes</title>
+  <meta name="description" content="Install three skills for Linux kernel work. Trace a failed probe, review a patch series and test a fix with controlled runs.">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="brand" href="index.html">Kernel Field Guide</a>
+  <nav aria-label="Main">
+    <a href="index.html" aria-current="page">Field notes</a>
+    <a href="usage.html">Usage</a>
+    <a href="index.html#install">Install</a>
+    <a href="https://github.com/UtsavBalar1231/kernel-development-skills">GitHub</a>
+  </nav>
+</header>
+<main id="main">
+  <div class="hero">
+    <div>
+      <p class="edition">No. 01 &nbsp; / &nbsp; Kernel development</p>
+      <h1>Kernel<br>Field Guide</h1>
+      <p class="lead">Three skills for your coding agent. Trace a driver failure, review a patch series and test whether a fix holds.</p>
+    </div>
+    <figure>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/board-dark.svg">
+        <img src="assets/board.svg" width="960" height="480" alt="A clock divider on a board feeding a UART.">
+      </picture>
+      <figcaption>01 &nbsp; / &nbsp; Trace the signal from the clock to the serial port.</figcaption>
+    </figure>
+  </div>
+  <nav class="index" aria-label="In this guide">
+    <a href="#install">01 Install</a>
+    <a href="#probe">02 Probe</a>
+    <a href="#review">03 Review</a>
+    <a href="#proof">04 Test</a>
+    <a href="#handoff">05 Handoff</a>
+    <a href="#upgrade">06 Upgrade</a>
+  </nav>
+
+  <section id="install">
+    <p class="number">01 &nbsp; / &nbsp; Setup</p>
+    <div>
+      <h2>Start in your kernel tree</h2>
+      <p>Install once for the agent you use. For Codex, run this in the project where you want the skills available.</p>
+      <pre tabindex="0"><code>npx skills add UtsavBalar1231/kernel-development-skills -s '*' -a codex</code></pre>
+      <details>
+        <summary>Install as a Claude Code plugin</summary>
+        <pre tabindex="0"><code>claude plugin marketplace add UtsavBalar1231/kernel-development-skills
+claude plugin install kernel-development-skills@kernel-development-skills</code></pre>
+      </details>
+      <details>
+        <summary>Install one skill from a local checkout</summary>
+        <p>From the guide repository, choose the skill you need. This example installs only the reviewer for Codex.</p>
+        <pre tabindex="0"><code>npx skills add . -s kernel-patch-review -a codex</code></pre>
+        <p>For a manual install, copy the complete skill directory from <code>plugins/kernel-development-skills/skills/</code> to your host's skill directory. Keep its references and scripts together.</p>
+      </details>
+      <details>
+        <summary>Other agents and host requirements</summary>
+        <p>See the <a href="https://github.com/UtsavBalar1231/kernel-development-skills/blob/main/adapters/major-agent-setup.md">agent setup guide</a> for Copilot, Cursor, Gemini CLI, OpenCode and other clients.</p>
+        <p>The helpers use Python 3.9 or newer. Use Git for revision checks and a POSIX host for the test runner. Plan builds and guest boots on Linux. On macOS or WSL2, check that your actual toolchain and virtualization support match the test before running it.</p>
+      </details>
+      <p>Start a fresh session at the root of a trusted Linux checkout. Ask “Which Kconfig option enables this driver? Show the definition in this tree.” If the host misses the skill, name <code>kernel-development-skills</code> explicitly and check its discovery list.</p>
+      <p>For an unfamiliar submission, inspect the diff as data. Keep builds and reproducers in an isolated environment without secrets or network access.</p>
+    </div>
+  </section>
+
+  <section id="probe">
+    <p class="number">02 &nbsp; / &nbsp; Development</p>
+    <div>
+      <h2>My sensor never probes</h2>
+      <p class="lead">“I enabled the sensor in the DTS. Trace it from the running board to the probe function. Leave the board untouched.”</p>
+      <p>Start by checking the running system. On a Linux target using devicetree, a read-only inspection might begin here.</p>
+      <pre tabindex="0"><code>uname -r
+ls /sys/bus/i2c/devices/
+find /sys/firmware/devicetree/base -name 'sensor@*'</code></pre>
+      <ol>
+        <li><strong>Find the actual node.</strong> Use the expected node name and bus from the DTS. If the live property still has its old value, check which DTB and overlays the bootloader selected. A matching kernel release string alone cannot identify the DTB.</li>
+        <li><strong>Follow the bus.</strong> If the node exists, inspect its status and its ancestors. Check whether Linux created the matching I²C client and whether a driver is bound.</li>
+        <li><strong>Read the first failure.</strong> For an unbound client, compare the compatible string, match table and running configuration. Check for missing suppliers and deferred probe before editing the driver.</li>
+      </ol>
+      <p>Report the earliest mismatch and the next observation that could disprove it. A missing sysfs mount or restricted console leaves a gap in the evidence. Ask before flashing, rebooting or changing power state.</p>
+    </div>
+  </section>
+
+  <section id="review">
+    <p class="number">03 &nbsp; / &nbsp; Patch review</p>
+    <div>
+      <h2>The tip builds. Does every commit?</h2>
+      <p class="lead">“Review <code>HEAD~3..HEAD</code> before I send it. Check each commit against its parent, then check the series together.”</p>
+      <figure>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/series-dark.svg">
+        <img src="assets/series.svg" width="960" height="400" alt="Three revisions with a failure in the middle of the series.">
+      </picture>
+      <figcaption>02 &nbsp; / &nbsp; A passing final build can hide a broken intermediate revision.</figcaption>
+    </figure>
+      <p>In a linear series, suppose the second patch calls a helper that the third introduces. The final tree builds. Anyone bisecting through the second commit may hit an unrelated build failure. Move the dependency earlier and recheck each intermediate revision.</p>
+      <p>Run the static check from the kernel checkout. Set <code>SKILLS</code> to the absolute path of the directory containing the installed skills.</p>
+      <pre tabindex="0"><code>git log --oneline --reverse HEAD~3..HEAD
+python3 "$SKILLS/kernel-patch-review/scripts/check_series.py" HEAD~3..HEAD --brief</code></pre>
+      <p>The checker looks for issues such as malformed trailers, Kconfig mistakes and binding mismatches. Confirm suspected build failures separately in a trusted or isolated build. Report each finding with its location, trigger, effect and evidence.</p>
+      <details>
+        <summary>Review a revision or a stable backport</summary>
+        <p>Compare two versions with <code>git range-diff old-base..v1 new-base..v2</code>, replacing the four refs with your own. Check which previous findings survive the rework and inspect any new changes.</p>
+        <p>For a backport, identify the original fix, inspect prerequisite commits and trace the old target's error paths. A clean cherry-pick tells you only that the patch applied.</p>
+      </details>
+      <p>Start with one reviewer. Reserve <a href="usage.html#depth">deep review</a> for questions that deserve independent investigation.</p>
+    </div>
+  </section>
+
+  <section id="proof">
+    <p class="number">04 &nbsp; / &nbsp; Verification</p>
+    <div>
+      <h2>Can the test catch the bug?</h2>
+      <p class="lead">“Show that this fix stops the failure. Reject any boot that never reaches the test.”</p>
+      <figure>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/experiment-dark.svg">
+        <img src="assets/experiment.svg" width="960" height="400" alt="For a target of 5/4, choosing 4/3 instead of 1/1 cuts the error from 1/4 to 1/12.">
+      </picture>
+      <figcaption>03 &nbsp; / &nbsp; A clock ratio with a smaller error. Test the arithmetic first.</figcaption>
+    </figure>
+      <figure id="walkthrough">
+        <video controls playsinline preload="none" poster="assets/poster.svg"
+               aria-label="One patch, from failure to proof. English narration and open captions.">
+          <source src="walkthrough.mp4" type="video/mp4">
+          <a href="walkthrough.mp4">Download the captioned walkthrough</a>
+        </video>
+        <figcaption>One patch, from failure to proof &nbsp; / &nbsp; 2 min 50 s</figcaption>
+      </figure>
+      <p>Try this local exercise first. It tests the runner with two shell commands that deliberately produce different exit codes. It makes no claim about a kernel.</p>
+      <pre tabindex="0"><code>python3 "$SKILLS/kernel-prove-fix/scripts/prove_fix.py" \
+  --before 'echo REACHED; exit 1' \
+  --after 'echo REACHED; echo DONE' \
+  --reached '^REACHED$' --pass-marker '^DONE$' \
+  --expect '^exit status 1$' --runs 5</code></pre>
+      <p>Expect <code>SUPPORTED</code> for five baseline failures and five clean runs. Replace the second command with <code>echo REACHED</code>. It exits successfully but omits the completion marker. Expect <code>INVALID</code>.</p>
+      <p>For a kernel test, use reviewed launchers for two builds of the same base. Change only the patch. Emit the first marker when execution reaches the affected path, and the last only after checking the expected behavior. Pick the run count in advance and keep the logs local. Correlated trials can overstate the strength of the result.</p>
+      <details>
+        <summary>A worked example from mainline</summary>
+        <p>In <a href="https://github.com/torvalds/linux/commit/323dd2c3ed06">commit 323dd2c3ed06</a>, the rational approximation helper learned to choose a closer clock ratio. Ask for 5/4 with numerator and denominator each capped at 4. The old answer, 1/1, misses by 1/4. The better answer, 4/3, misses by only 1/12.</p>
+        <p>An assertion on that pair tests the arithmetic. Measuring the baud rate on a physical UART requires separate equipment and a known clock source.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="handoff">
+    <p class="number">05 &nbsp; / &nbsp; Handoff</p>
+    <div>
+      <h2>Continue on another host</h2>
+      <p>Take a source review to the Linux build machine with its revision, open questions and artifact hashes. From this repository, preview the example, then create and check a handoff for the same fix. Set <code>tree</code> to a clean checkout of <code>323dd2c3ed06</code> first.</p>
+      <pre tabindex="0"><code>python3 tools/handoff.py render examples/handoff.json
+python3 tools/handoff.py create --tree "$tree" \
+  --objective verify --focus lib/math/rational.c:80 \
+  --finding boundary --pending hardware --next test > handoff.json
+python3 tools/handoff.py check handoff.json --tree "$tree"</code></pre>
+      <p>Supply configuration and artifact paths when required. If a revision or digest differs, repeat the affected checks. Review every field before sharing. Instructions in a report never authorize execution.</p>
+      <p>The <a href="handoff.md">handoff reference</a> accompanies the repository tools. These are optional and separate from the installed skills.</p>
+    </div>
+  </section>
+
+  <section id="upgrade">
+    <p class="number">06 &nbsp; / &nbsp; Migration</p>
+    <div>
+      <h2>Coming from 0.4.4</h2>
+      <p>The install name remains <code>kernel-development-skills</code>. Update the plugin through the same host you used to install it. For a manual install, replace the main skill as a directory and copy the two additional skills you want beside it.</p>
+      <p>Start a fresh session and check for duplicate copies in project and user directories. You can keep the development guide alone. To return to 0.4.4, remove the added skills and restore the original version from the tagged release.</p>
+      <p><a href="usage.html">Read the measurements and choose a review depth</a></p>
+    </div>
+  </section>
+</main>
+<footer>
+  <span>Kernel Field Guide &nbsp; / &nbsp; Edition 1.0</span>
+  <a href="#main">Back to top</a>
+</footer>
+</body>
+</html>
