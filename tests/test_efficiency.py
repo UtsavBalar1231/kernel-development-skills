@@ -79,6 +79,30 @@ class EfficiencyTests(unittest.TestCase):
             self.assertTrue(any(item.endswith(why) for item in report["violations"]))
         self.assertAlmostEqual(report["groups"]["all"]["plugin"]["cost_per_success"], 131 / 99)
 
+    def test_release_distinguishes_lookup_from_missed_routing(self):
+        rows = responses()
+        trial = next(x for x in rows if x["arm"] == "plugin" and x["id"] == "lookup-01")
+        trial["skills"] = []
+        self.assertTrue(E["compare"](rows, "plugin")["violations"])
+        report = E["compare"](rows, "plugin", release=True)
+        self.assertFalse(report["violations"])
+        self.assertEqual(report["direct_lookups"], [("lookup-01", 1)])
+        for field in ({"success": False}, {"skills": ["kernel-patch-review"]}, {"agents": 1}):
+            altered = [dict(r, **field) if r is trial else r for r in rows]
+            result = E["compare"](altered, "plugin", release=True)
+            self.assertTrue(any(v.endswith("routing") for v in result["violations"]))
+        trial["success"] = False
+        self.assertEqual(E["compare"](rows, "plugin", release=True)["changes"]["lost"],
+                         [("lookup-01", 1)])
+
+    def test_release_cost_targets(self):
+        rows = responses()
+        for row in rows[1::2]:
+            row["cost"] = 1.11
+        self.assertFalse(E["compare"](rows, "plugin")["violations"])
+        self.assertEqual(set(E["compare"](rows, "plugin", release=True)["violations"]),
+                         {"cost_median", "cost_per_success"})
+
     def test_trace_cumulative_and_import(self):
         part = dict(type="tool_use", name="Read", id="read", input={"file_path": "test"})
         item = dict(type="tool_result", content="text")

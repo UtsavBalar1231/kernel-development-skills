@@ -71,3 +71,28 @@ median cost and 1.30 times baseline nearest-rank p90 cost, with zero delegated
 workers. Check routing per prompt, errors and completion counts per group.
 Compare paired failures and report uncertainty before drawing conclusions.
 A pilot alone cannot establish savings.
+
+## Comparing the next candidate
+
+Run the original check as documented above to reproduce the initial report.
+Use the same input file with the additional `--release` option to measure
+the new targets. Neither command changes the underlying scores.
+
+```sh
+python3 evals/efficiency/measure.py compare evals/results/pilot/rows.jsonl --pilot --release
+```
+
+The release check allows a correct lookup to bypass all skills if it
+used no subagents. It still flags wrong skills, unsuccessful bypasses,
+unrelated activations and missed routes on the remaining kernel tasks.
+Both modes list direct lookups and the IDs of answers gained or lost
+against the matched baseline. Inspect the corresponding answers before
+attributing a difference to the skill.
+
+The release targets are at most 5% extra median cost for routine work,
+30% at its 90th percentile and 10% extra cost per completed task overall.
+A zero or unavailable baseline cannot establish a passing comparison.
+Include failures in spend. Keep the existing per-group completion checks.
+An automated pass still requires independent review of difficult tasks
+and the safety audit above. Keep comparisons exploratory if the baseline
+was collected separately or the prompts influenced development.

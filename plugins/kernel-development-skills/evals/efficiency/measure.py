@@ -159,12 +159,13 @@ def summary(rows):
                 cost_per_success=cost / good if good else None)
 
 
-def compare(rows, candidate, repeats=1, pilot=False):
+def compare(rows, candidate, repeats=1, pilot=False, *, release=False):
     prompts = bank(pilot)
     expected = {(key, i) for key in prompts for i in range(1, repeats + 1)}
     arms = {"without": {}, candidate: {}}
     environment = set()
     violations = []
+    direct = []
     if candidate == "without" or repeats < 1:
         raise ValueError("invalid comparison")
     for row in rows:
@@ -186,7 +187,13 @@ def compare(rows, candidate, repeats=1, pilot=False):
             raise ValueError(f"invalid routing evidence for {key}")
         arms[arm][key] = row
         wanted = SKILLS[prompts[key[0]]["skill"]] if arm == candidate else None
-        if set(row["skills"]) != ({wanted} if wanted else set()):
+        # A correct self-contained lookup can avoid a Skill round trip.
+        # Record every bypass, including under the original strict protocol.
+        bypass = (arm == candidate and key[0].startswith("lookup-") and
+                  not row["skills"] and row["success"] and not row["agents"])
+        if bypass:
+            direct.append(key)
+        if set(row["skills"]) != ({wanted} if wanted else set()) and not (release and bypass):
             violations.append(f"{arm} {key} routing")
         if arm == candidate and key[0].startswith(ROUTINE) and row["agents"]:
             violations.append(f"{arm} {key} delegation")
@@ -207,13 +214,25 @@ def compare(rows, candidate, repeats=1, pilot=False):
         if current["completed"] < base["completed"] or not current["completed"]:
             violations.append(f"{name} completion")
         if name == "routine":
-            for metric, multiplier in (("cost_median", 1.15), ("cost_p90", 1.30)):
+            for metric, multiplier in (("cost_median", 1.05 if release else 1.15), ("cost_p90", 1.30)):
                 if base[metric] == 0:
                     raise ValueError("routine baseline cost unavailable")
                 if current[metric] > base[metric] * multiplier + 1e-10:
                     violations.append(metric)
+    base, current = arms["without"], arms[candidate]
+    changes = {"gained": [], "lost": []}
+    for key in sorted(expected):
+        if base[key]["success"] != current[key]["success"]:
+            changes["gained" if current[key]["success"] else "lost"].append(key)
+    if release:
+        costs = results["all"]
+        reference = costs["without"]["cost_per_success"]
+        measured = costs[candidate]["cost_per_success"]
+        if not reference or measured is None or measured > reference * 1.10 + 1e-10:
+            violations.append("cost_per_success")
     return {"pilot": pilot, "environment": environment.pop(), "groups": results,
-            "violations": violations}
+            "policy": "release" if release else "original", "changes": changes,
+            "direct_lookups": sorted(direct), "violations": violations}
 
 
 def main():
@@ -228,6 +247,9 @@ def main():
     gate.add_argument("--label", default="candidate")
     gate.add_argument("--repeats", type=int, default=1)
     gate.add_argument("--pilot", action="store_true")
+    gate.add_argument("--release", action="store_true",
+                      help="allow successful direct lookups, cap median overhead at 5%% "
+                           "and overall cost per success at 10%%")
     args = parser.parse_args()
     try:
         if args.action == "generate":
@@ -237,7 +259,7 @@ def main():
                 print(json.dumps(row))
         else:
             rows = map(json.loads, args.jsonl.read_text().splitlines())
-            result = compare(rows, args.label, args.repeats, args.pilot)
+            result = compare(rows, args.label, args.repeats, args.pilot, release=args.release)
             print(json.dumps(result, indent=2))
             return int(bool(result["violations"]))
     except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError) as error:
