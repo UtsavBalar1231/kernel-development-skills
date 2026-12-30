@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "revision": "323dd2c3ed0641f49e89b4e420f9eef5d3d5a881",
+  "objective": "verify",
+  "focus": "lib/math/rational.c:80",
+  "findings": ["boundary"],
+  "pending": ["hardware"],
+  "next": "test",
+  "evidence": {}
+}
