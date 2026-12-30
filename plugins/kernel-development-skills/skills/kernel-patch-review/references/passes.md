@@ -75,6 +75,9 @@ Does the patch do what it says, and does everybody around it still work?
   look for the line that was not adapted.
 - sysfs, ioctl, netlink, module parameters, DT properties: does an existing
   user see a difference?
+- For a repeated request, track requested, cached and observed values
+  separately. Trace an unchanged setting through the next restore or
+  readback. Check whether the interface promises to preserve it.
 - For a fix, name the line that creates the bad state. If the patch changes only
   the place where it blew up, look for the other readers of that state and show
   one that still breaks.
@@ -97,8 +100,8 @@ Follow the control flow as the compiler would.
 - Loops and bounds: `<=` against an array size, a count that comes from
   somewhere else than the array, the index used after the loop, the last
   element.
-- Copies: length checked against the destination, and the terminator written at
-  the length that was copied, not the length that was asked for.
+- Copies: check destination capacity and termination. For unbounded string
+  copies, consider `strscpy()` and check how the caller handles truncation.
 - Bits: field cleared before it is set, `BIT(n)` with n of 32 or more on a
   32-bit build, shifts of a signed int, masks that overlap.
 - A condition that was split, inverted, or moved: build its truth table for
@@ -135,10 +138,12 @@ who else can see it from when on, and where it goes away. Then check:
   covers both the change of the counter and the action that depends on it.
 - What if it runs twice, or not at all, or after remove? Unbind while a file is
   open, bind again after a failed bind, module unload while work is queued.
-- For each shared field in the diff: who writes it, who reads it, under which
-  lock, in which context? Two accesses under different locks are unprotected.
-- Checked outside the lock and used inside is a race, also when the check is
-  one line above the lock.
+- For each shared field, identify readers, writers and their contexts.
+  If locks differ, check for an outer exclusion or lifetime guarantee.
+  Follow indirect callbacks through the operations table into the calling
+  subsystem. Cite the dispatch site and the competing path.
+- For checks outside a lock, find a writer that can invalidate the result
+  before use. Check whether the locked code revalidates it.
 - Lock taken while another is held: find the opposite order. Include the locks
   the called core takes, and the callbacks it makes while you hold yours.
   Waiting for work, an IRQ thread, or a device removal while holding a lock

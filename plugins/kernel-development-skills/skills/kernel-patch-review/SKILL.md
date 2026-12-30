@@ -56,8 +56,11 @@ Read "Rules for every pass" once and only the relevant sections.
 When a pass covers a large area, start with changed symbols and follow
 actual dependencies. Limit each reference lookup to about 1,500 tokens.
 Read changed functions, callers and callees at the pinned revision.
-Reuse unchanged evidence. Check each applicable pass for newly reachable
-states. Record concerns before the next pass.
+Reuse unchanged evidence. For state changes, replay the operation twice,
+then trace failure, retry and recovery. Compare the resulting state with
+the parent's behavior. For callbacks, follow registration to dispatch
+in the owning subsystem. Verify which locks and ordering guarantees hold
+at entry and what else can run then. Record concerns before the next pass.
 
 For complex, separable investigations use up to two independent readers
 when permitted and warranted. Reserve **deep** (experimental, up to four
@@ -70,7 +73,9 @@ permissions, model and budget.
 Merge duplicates by cause and location. Try to disprove each concern
 against the code. Trace the trigger and effect, or cite the violated
 API precondition. A rare error path still counts. Require a feasible
-interleaving for races. Dismiss only with deciding evidence.
+interleaving for races. Dismiss only with deciding evidence. If a caller
+or framework is missing, name the exact check that would decide the issue
+and keep it open.
 
 For disputed points use `references/settle.md`. If independent review
 is needed, batch consequential open claims by ID for one fresh,
@@ -84,8 +89,8 @@ leave such claims open. Label self-checks accurately.
 List all confirmed findings worst first. Give file, line, function,
 who is affected, trigger, deciding evidence and a fix when clear.
 Rank by impact and reach. Put ordinary-user data loss, crashes and
-corruption ahead of rare failures requiring unusual privileges or timing. Distinguish introduced or newly exposed
-defects from unrelated older issues. Separate the latter.
+corruption ahead of rare failures requiring unusual privileges or timing.
+Separate introduced or newly exposed defects from unrelated older issues.
 
 Label evidence **read** (source), **likely** (name the assumption),
 or **measured** (test and result). State unanswered questions, scope,
