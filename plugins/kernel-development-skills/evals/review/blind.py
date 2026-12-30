@@ -4,7 +4,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -21,7 +23,7 @@ def freeze(plugin):
     files = [p for p in (plugin / "skills").rglob("*") if p.suffix in (".md", ".py", ".yaml")]
     if not files:
         raise ValueError("no skills found")
-    protocol = [Path(__file__).with_name(name) for name in ("blind.py", "README.md", "cases.json")]
+    protocol = [Path(__file__).with_name(name) for name in ("blind.py", "runner.py", "README.md", "cases.json")]
     return {"skills": fingerprint(files), "protocol": fingerprint(protocol)}
 
 
@@ -58,10 +60,35 @@ def jobs(rows, exclude):
     return jobs
 
 
+def git(kernel, *args, stdout=subprocess.PIPE):
+    return subprocess.run(
+        ["git", "--no-replace-objects", "-C", str(kernel), "-c", "protocol.allow=never", *args],
+        env={"PATH": os.environ["PATH"], "GIT_NO_LAZY_FETCH": "1", "GIT_CONFIG_GLOBAL": os.devnull,
+             "GIT_CONFIG_NOSYSTEM": "1"}, stdout=stdout, check=True).stdout
+
+
+def validate_history(kernel, rows):
+    families = Counter(row["subsystem"].strip().casefold() for row in rows)
+    if "" in families or len(families) < 8 or max(families.values()) > 20:
+        raise ValueError("need eight or more subsystems, at most 20 changes each")
+    # jobs() checked ID syntax and disjointness. Check the declared chain against
+    # the actual objects, including every intermediate patch. Reject merges.
+    for row in rows:
+        parent = row["base"]
+        git(kernel, "cat-file", "-e", parent + "^{commit}")
+        for oid in row.get("commits", [row["head"]]):
+            headers = git(kernel, "cat-file", "commit", oid).split(b"\n\n", 1)[0]
+            parents = [s[7:].decode() for s in headers.splitlines() if s.startswith(b"parent ")]
+            if parents != [parent]:
+                raise ValueError("missing, reordered or non-linear history")
+            parent = oid
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["freeze", "seal", "verify"])
     parser.add_argument("directory", type=Path, help="private directory outside the plugin")
+    parser.add_argument("--kernel", type=Path, help="trusted complete local history, required for seal")
     args = parser.parse_args()
     root = args.directory.resolve()
     plugin = Path(__file__).resolve().parents[2]
@@ -82,8 +109,12 @@ def main():
     excluded = (root / "exclude.txt").read_text().split()
     if not excluded or any(not re.fullmatch("[0-9a-f]{10,40}", oid) for oid in excluded):
         raise ValueError("list all previously exposed revision IDs in exclude.txt")
-    clean = jobs(json.loads(corpus.read_text()), excluded)
+    rows = json.loads(corpus.read_text())
+    clean = jobs(rows, excluded)
     if args.action == "seal":
+        if args.kernel is None:
+            parser.error("seal requires --kernel")
+        validate_history(args.kernel, rows)
         with manifest.open("x") as out:
             json.dump(clean, out, indent=2)
         with seal.open("x") as out:
@@ -97,5 +128,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
         sys.exit(str(error))

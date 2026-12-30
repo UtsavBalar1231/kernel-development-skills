@@ -58,12 +58,15 @@ as full lowercase 40-character commit IDs and a `kind` of `bug` (60),
 `comparison` (25) or `series` (15). For defects include a nonempty `bugs`
 array with independent evidence and fixing revisions. A series also needs a
 `commits` list with every reviewed commit, oldest first, including the head.
-The helper automatically excludes the original 28 revisions, three additional
+Assign each row a canonical `subsystem` family. Use at least eight families
+with at most 20 rows per family. The helper automatically excludes
+the original 28 revisions, three additional
 hwmon patches from the December diagnostic and their known fixes, including
-within declared series. Verify ancestry,
-all intermediate commits, disjointness and subsystem diversity separately.
+within declared series. At sealing it checks every direct parent against
+the declared chain. Verify family labels and each defect independently.
 
-Run `python3 blind.py seal PRIVATE` and record the digest separately. Give
+Run `python3 blind.py seal PRIVATE --kernel KERNEL` and record the digest
+separately. Give
 only `jobs.json` to the runner. Provide agents with isolated snapshots and
 diffs, without later history, hidden labels or network access. Run identical
 inputs across arms and archive answers before revealing labels. Run
@@ -72,3 +75,59 @@ one before scoring. Report precision after adjudication, recall by defect,
 unresolved findings, dropped trials and costs including retries. A comparison
 change may contain real defects. The tool prepares a cohort and checks drift,
 and ships no claimed blind results.
+
+### Offline review runner
+
+Use a complete trusted Linux clone with no network access. Freeze the
+protocol only after measuring a disjoint pilot. Reserve the cost of other
+suites first and deduct all earlier spend, including grading and retries.
+
+```sh
+python3 runner.py forecast 45 0.36 0.44
+python3 runner.py snapshot KERNEL jobs.json change-001 NEW_DIRECTORY
+```
+
+The first command takes remaining dollars and two or more observed paired
+costs, including grading. It projects 100 times the most expensive pair.
+Exit 1 stops scheduling. This estimate cannot enforce a provider quota.
+Track actual charges separately, reserve each batch's maximum before
+starting it and stop if the next batch cannot fit. Disable paid overages.
+
+The second command prepares one trial from the sealed public job list.
+The new directory contains the full head archive in `linux/` and the
+ordered message and diff for each commit in `series.patch`. No later
+history or labels enter the snapshot. Never run the snapshot's code.
+Mount only this directory read-only into a fresh isolated reviewer session.
+Keep credentials, network, private records and the source clone inaccessible.
+The helper prepares data only. It cannot sandbox or invoke a client.
+
+Randomize arm order per job. Use identical model, tools and limits. Ask
+both reviewers to review the ordered changes against the supplied tree,
+ending with one `FINDING: high | file | function | consequence` line per
+confirmed defect (critical/high/medium/low), or `FINDINGS: none`.
+Save each pair in PRIVATE/answers.json, keyed by job ID, with `job` equal to
+the sealed job and `with` and `without` each containing the full `answer`,
+boolean `complete`, `cost` (model USD including retries and excluding
+graders), elapsed `seconds` and integer `retries`. Archive underlying traces
+and record the SHA-256 of the answers externally before revealing labels.
+
+Have independent reviewers adjudicate anonymized replies against the source
+and sealed labels. Reattach arm names after adjudication. Store the same
+IDs and arms in PRIVATE/reviews.json. Each arm has boolean `fabricated` and
+a `findings` array in answer order, empty for no findings. Each finding needs
+its exact `quote`, decisive source `evidence`, `status` (confirmed,
+incorrect or unresolved), independently assigned `severity` for confirmed
+findings and `bug` (1-based known defect index, null otherwise). Credit a
+known defect only once. Unresolved reports count against precision.
+Include previously unknown confirmed findings in precision only.
+
+```sh
+python3 runner.py score PRIVATE SEAL_DIGEST ANSWERS_SHA256
+```
+
+Scoring rechecks both fingerprints and all 100 pairs. A pass requires more
+known defects found, no lower precision, no fabricated plugin evidence and
+at most 1.5 times baseline model spend. Undefined baseline precision blocks
+a pass. The paired percentile bootstrap resamples changes 2,000 times and
+reports a descriptive 95% interval on recall gain. Inspect source evidence,
+raw logs and dropped starts separately before claiming a release result.
