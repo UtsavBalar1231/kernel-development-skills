@@ -166,15 +166,13 @@ b4 prep --edit-cover           # cover letter
 b4 prep --auto-to-cc           # To/Cc from get_maintainer.pl
 b4 prep --check                # checkpatch (and codespell) on every patch
 b4 prep --check-deps           # prerequisite series declared in the cover
-b4 send -o /tmp/out            # dry run: write the messages to a directory
-b4 send --reflect              # dry run: send only to yourself
-b4 send
-b4 trailers -u                 # pull Reviewed-by and friends from the list
+preview=$(mktemp -d) && b4 send -o "$preview"
 ```
 
-Run the two dry runs freely. A real `b4 send` or `git send-email` reaches
-public lists that cannot unsend, so run it only after the user says yes to
-that exact series and recipient list.
+Tell the submitter where the preview was saved. Leave transmission to
+the human. Even `b4 send --reflect` sends mail to the submitter. Check
+the final To and Cc lists together before the human runs `b4 send` or
+`git send-email`.
 
 On the day you send, search lore once more for the file, the function, and the
 part number (`https://lore.kernel.org/all/?q=dfn:drivers/foo/bar.c`). Weeks
@@ -187,11 +185,10 @@ lists addresses that bounce.
 set `b4.send-endpoint-web` to `https://lkml.kernel.org/_b4_submit` and
 register once with `b4 send --web-auth-new`, then `--web-auth-verify`.
 
-Without b4:
+For a local preview without b4:
 
 ```bash
 git format-patch -v3 --cover-letter --base=auto -o out/ origin/master..
-git send-email --to=<maintainer> --cc=<list> out/*.patch
 ```
 
 `--base=auto` needs an upstream tracking branch and fails without one; the

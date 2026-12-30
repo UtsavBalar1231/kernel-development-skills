@@ -52,8 +52,9 @@ Cc: <stable+noautosel@kernel.org> # reason goes here, and must be present
 - `# after -rc3` delays pickup until the fix has had some mainline exposure.
 - `stable+noautosel` keeps AUTOSEL and Fixes-scanning scripts away from a
   change that must not be backported. The reason is mandatory.
-- For an unpublished vulnerability use `Cc: stable@kernel.org` instead. Mail to
-  that address goes nowhere, so `git send-email` cannot leak the fix early.
+- For an unpublished vulnerability use `Cc: stable@kernel.org` instead. Check every
+  recipient against the disclosure policy before sharing a draft. A trailer
+  cannot prevent disclosure through other recipients or public archives.
 
 Option 2: the fix is already merged. Mail `stable@vger.kernel.org` with the
 subject, the mainline commit ID, why it qualifies, and the series you want.

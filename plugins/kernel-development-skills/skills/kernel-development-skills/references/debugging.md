@@ -190,9 +190,17 @@ when the hang itself is rare.
 
 ## Suspend and resume
 
+Get approval and confirm a recovery path before suspending. Start with
+`pm_test` set to `none`. Reset it after the device test, including on
+failure. Only then try a full cycle on a target with a working RTC alarm.
+
 ```bash
 echo 1 > /sys/power/pm_debug_messages
-echo devices > /sys/power/pm_test && echo mem > /sys/power/state   # stop after device suspend, then resume
+echo devices > /sys/power/pm_test || exit 1
+rc=0
+echo mem > /sys/power/state || rc=$?
+echo none > /sys/power/pm_test || exit 1
+[ "$rc" -eq 0 ] || exit "$rc"
 rtcwake -m mem -s 10                                               # one automated cycle
 cat /sys/power/pm_wakeup_irq                                       # what woke it
 ```

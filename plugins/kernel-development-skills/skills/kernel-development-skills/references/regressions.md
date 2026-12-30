@@ -93,8 +93,7 @@ blank lines, in a reply anywhere in the report's thread:
 | `#regzbot dup-of: <url>` | duplicate of a tracked report |
 | `#regzbot invalid: <reason>` | not a regression after all |
 
-Draft the reply and send it only after the user says yes; the commands update
-a public tracker. Do not feed regzbot theoretical regressions that real users
+Draft the reply for the human to send. The commands update a public tracker. Do not feed regzbot theoretical regressions that real users
 will not hit.
 
 ## Reporting a regression you found
@@ -143,8 +142,7 @@ skip:
   corrupt filesystems.
 - Use the `Reported-by: syzbot+<hash>@syzkaller.appspotmail.com` line from the
   report.
-- Reply to the report mail with commands. Draft the reply and send it only
-  after the user says yes; a `#syz` command acts on the public report.
+- Draft the reply for the human to send. A `#syz` command acts on the public report.
 
 | Command | Effect |
 | --- | --- |
