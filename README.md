@@ -147,7 +147,7 @@ revision checks and a POSIX environment for the trial runner.
 
 ## How much does it use?
 
-Together, the three skill names and descriptions use 226 tokens with the
+Together, the three skill names and descriptions use 214 tokens with the
 `o200k_base` tokenizer. Actual usage depends on your host and task. The skills
 guide the agent to start with a focused lookup or a single reviewer.
 Ask for a deep review when separate readers can answer independent questions.

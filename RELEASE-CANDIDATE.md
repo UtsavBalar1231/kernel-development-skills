@@ -1,6 +1,6 @@
 # Kernel Field Guide 1.0.0 candidate
 
-30 December 2026 · Local validation on Linux · Publication on hold
+31 December 2026 · Local validation on Linux · Publication on hold
 
 The [follow-up experiments](research/2026-12-followup.md) checked all twelve
 graded differences, tested two smaller variants and verified bounded output
@@ -8,7 +8,66 @@ on twelve QEMU boots. Both experimental variants remain outside the plugin.
 
 ## Release decision
 
-Keep publication on hold. A [second paired run](research/2026-12-quality.json)
+Hold publication. The [frozen candidate](research/2026-12-31-release.json)
+passed all four cost checks. Two task failures and four routing mismatches
+remain. These are development prompts. A single paired trial per prompt
+cannot establish a reliable two-point improvement.
+
+| 31 December | No plugin | With plugin |
+| --- | ---: | ---: |
+| Lookup and routine diagnostics | 39/40 | 39/40 |
+| Implementation | 14/15 | 15/15 |
+| Complex investigation | 14/15 | 15/15 |
+| Unrelated requests | 19/20 | 19/20 |
+| Resuming work | 10/10 | 10/10 |
+| All | 96/100 | 98/100 |
+| Total cost | $3.35 | $4.63 |
+| Cost per successful task | $0.0349 | $0.0473 |
+
+Sonnet 5.6 answered and graded both arms in Claude Code 2.1.358.
+Total spend rose 38.4% and cost per success rose 35.5%. Routine median
+rose 48.1% and the 90th percentile rose 42.5%. Each limit is 50%.
+These figures include failed answers and exclude judging. The paired
+run cost $15.31 including judging at list prices. Neither arm delegated.
+
+- `routine-20` identified wrong bases and missing prerequisites but did
+  not explicitly compare the exact base and dependencies before rerolling.
+- Both arms failed `negative-18`. The plugin stayed inactive. The answer
+  exercised checkout with concurrent POST requests and a browser timing
+  check. Flag the grade for independent review and preserve the miss.
+- Two experimental questions routed to verification instead of general
+  development. One imported report skipped the skill, and a shell-only
+  log filter loaded it. All four answers passed their content checks.
+
+### Additional checks
+
+- All 90 trigger observations matched the expected route. One positive
+  trial hit the four-turn limit after calling the correct skill. This
+  suite checks discovery only.
+- The four integration cases each passed twice, including board identity,
+  callback teardown and negative input tests. All eight traces showed the
+  intended skill. Three separate sign-off checks passed.
+- The [original behavior suite](plugins/kernel-development-skills/evals/README.md)
+  scored 39/45 assertions with the plugin and 36/45 without it. Both arms
+  passed two of seven tasks in full. The plugin omitted the stable intake
+  prerequisite, missed the requested copy helper and disclosure reference,
+  and fell short on live device checks and temporary boot guidance. The
+  grader rejected the board fragment despite both requested config lines
+  appearing under the correct file. The original grade stands.
+- The independent sign-off check flagged two baseline draft lines, one
+  placeholder and one filled identity. Neither plugin draft had one.
+- Two independent reviewers each saw the same three new hwmon diffs and
+  post-change driver files, one with the standard review skill and one
+  without. Both raised a question about [resume serialization](https://github.com/torvalds/linux/commit/6da070dc09116beda46a03a1f6d6e658cebd3547)
+  and missed [setting manual mode twice](https://github.com/torvalds/linux/commit/30ba1f0636ea37194a3d1434cffe2f6a811273fe).
+  Neither listed a confirmed defect on any patch. They lacked the complete
+  kernel tree, hardware and later history. This small diagnostic had no
+  cost telemetry. All three patches and both fixes are now excluded from
+  the future blind cohort.
+
+## Previous paired run
+
+A [second paired run](research/2026-12-quality.json)
 passed all four cost limits but missed eight tasks. Every candidate trial
 must pass. Estimated spend includes failures and excludes judge fees.
 
@@ -32,17 +91,13 @@ when routing succeeds.
 
 This run used Sonnet for both answering and grading, one trial per arm,
 on the same 100 development prompts. The earlier judge differed. Compare
-arms within a run. Grading deserves independent review. For example, a
-rejected web test answer described a browser workflow and a rejected
-Kconfig answer covered both dependencies and output paths. Both failures
-remain in the counts.
+arms within a run. An independent audit found five clear gaps,
+two borderline answers and one likely grading error. The rejected web
+test answer covered checkout and browser timing. The Kconfig answer named
+dependencies and a consistent output directory but left the effective
+config path unverified. All eight original grades stand.
 
-The full comparison preceded the final edits to experimental controls.
-The subsequent targeted trials cannot establish a full-suite pass for
-the current files. Rerun the unchanged suite on the frozen candidate
-after resolving routing and auditing grader disagreements.
-
-### Targeted checks on the current files
+### Follow-ups on 30 December
 
 The eight misses ran twice each with the plugin and unchanged criteria
 (`confirmfails`). Twelve of 16 passed. Warm-reset controls and Kconfig
@@ -64,8 +119,8 @@ separately under its run name.
 
 ## Context budget
 
-The three names and descriptions take 226 o200k_base tokens together, down
-from 504. The complete skill files take 1,496, 983 and 1,025 tokens. The largest
+The three names and descriptions take 214 o200k_base tokens together, down
+from 504. The complete skill files take 1,484, 983 and 1,022 tokens. The largest
 level-two reference section takes 1,305. Run `just context` to check them.
 These measurements exclude host instructions and tool output.
 
@@ -110,15 +165,14 @@ changing any criterion. Neither a cost saving nor a quality gain is established.
 - The QEMU experiment reproduced the wrong fraction in three runs and
   returned the correct fraction in all three patched runs. Removing the
   test module produced INVALID. Physical UART timing remains unmeasured.
-- Both Python 3.9 and 3.14 passed 113 tests on the updated evaluator. Ruff, plugin and marketplace
+- Both Python 3.9 and 3.14 passed 118 tests. Ruff, plugin and marketplace
   validation, the eight version fields, Codex skill checks, GitHub dry run,
   three-skill discovery and isolated package validation passed. The optional
   Codex plugin validator was absent. Native installs are described in the
   [host matrix](adapters/major-agent-setup.md). A separate three-prompt
   Codex smoke test encountered a global kernel skill in the comparison
   environment. Exclude it from performance estimates.
-- Before release, investigate the two completion regressions and routing
-  misses, audit the live replies, validate on real macOS and WSL2 hosts,
+- Before release, audit the live replies, validate on real macOS and WSL2 hosts,
   and independently curate and run the [blind patch cohort](plugins/kernel-development-skills/evals/review/README.md).
   The earlier exposed patches cannot support a blind claim. Keep deep
   review experimental. No public release or submission has been made.

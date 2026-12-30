@@ -1,0 +1,440 @@
+{
+  "pilot": false,
+  "environment": [
+    "2.1.358",
+    [
+      "claude-sonnet-5-6"
+    ]
+  ],
+  "groups": {
+    "all": {
+      "without": {
+        "inputTokens": 262,
+        "outputTokens": 85546,
+        "thinkingTokens": 10220,
+        "cacheReadInputTokens": 997981,
+        "cacheCreationInputTokens": 597996,
+        "calls": 131,
+        "tools": 47,
+        "resultBytes": 1509,
+        "repeatBytes": 70,
+        "repeatReads": 0,
+        "cost_median": 0.0333233,
+        "cost_p90": 0.038658,
+        "seconds_median": 13.0,
+        "seconds_p90": 17,
+        "trials": 100,
+        "completed": 96,
+        "cost": 3.3477661,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.034872563541666665
+      },
+      "candidate": {
+        "inputTokens": 566,
+        "outputTokens": 107033,
+        "thinkingTokens": 27346,
+        "cacheReadInputTokens": 1997608,
+        "cacheCreationInputTokens": 840183,
+        "calls": 206,
+        "tools": 120,
+        "resultBytes": 84709,
+        "repeatBytes": 14,
+        "repeatReads": 0,
+        "cost_median": 0.0458697,
+        "cost_p90": 0.05799660000000001,
+        "seconds_median": 14.5,
+        "seconds_p90": 22,
+        "trials": 100,
+        "completed": 98,
+        "cost": 4.6319548,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.04726484489795918
+      }
+    },
+    "routine": {
+      "without": {
+        "inputTokens": 90,
+        "outputTokens": 28060,
+        "thinkingTokens": 2419,
+        "cacheReadInputTokens": 309148,
+        "cacheCreationInputTokens": 237370,
+        "calls": 45,
+        "tools": 7,
+        "resultBytes": 104,
+        "repeatBytes": 0,
+        "repeatReads": 0,
+        "cost_median": 0.0315093,
+        "cost_p90": 0.0362692,
+        "seconds_median": 11.0,
+        "seconds_p90": 16,
+        "trials": 40,
+        "completed": 39,
+        "cost": 1.2611748,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.03233781538461539
+      },
+      "candidate": {
+        "inputTokens": 236,
+        "outputTokens": 36401,
+        "thinkingTokens": 9512,
+        "cacheReadInputTokens": 770830,
+        "cacheCreationInputTokens": 359213,
+        "calls": 81,
+        "tools": 44,
+        "resultBytes": 40793,
+        "repeatBytes": 0,
+        "repeatReads": 0,
+        "cost_median": 0.046676300000000004,
+        "cost_p90": 0.05166369999999999,
+        "seconds_median": 13.0,
+        "seconds_p90": 20,
+        "trials": 40,
+        "completed": 39,
+        "cost": 1.878417,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.04816453846153846
+      }
+    },
+    "complex": {
+      "without": {
+        "inputTokens": 40,
+        "outputTokens": 18886,
+        "thinkingTokens": 2862,
+        "cacheReadInputTokens": 153863,
+        "cacheCreationInputTokens": 89590,
+        "calls": 20,
+        "tools": 6,
+        "resultBytes": 86,
+        "repeatBytes": 0,
+        "repeatReads": 0,
+        "cost_median": 0.0376808,
+        "cost_p90": 0.04209530000000001,
+        "seconds_median": 16,
+        "seconds_p90": 20,
+        "trials": 15,
+        "completed": 14,
+        "cost": 0.5626863,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.04019187857142857
+      },
+      "candidate": {
+        "inputTokens": 106,
+        "outputTokens": 25761,
+        "thinkingTokens": 8914,
+        "cacheReadInputTokens": 396645,
+        "cacheCreationInputTokens": 136942,
+        "calls": 38,
+        "tools": 23,
+        "resultBytes": 26370,
+        "repeatBytes": 0,
+        "repeatReads": 0,
+        "cost_median": 0.057058399999999995,
+        "cost_p90": 0.0712586,
+        "seconds_median": 22,
+        "seconds_p90": 27,
+        "trials": 15,
+        "completed": 15,
+        "cost": 0.8452545,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.0563503
+      }
+    },
+    "implementation": {
+      "without": {
+        "inputTokens": 50,
+        "outputTokens": 15951,
+        "thinkingTokens": 2527,
+        "cacheReadInputTokens": 214813,
+        "cacheCreationInputTokens": 90712,
+        "calls": 25,
+        "tools": 14,
+        "resultBytes": 324,
+        "repeatBytes": 14,
+        "repeatReads": 0,
+        "cost_median": 0.0345805,
+        "cost_p90": 0.0443042,
+        "seconds_median": 14,
+        "seconds_p90": 26,
+        "trials": 15,
+        "completed": 14,
+        "cost": 0.5439393,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.038852807142857146
+      },
+      "candidate": {
+        "inputTokens": 106,
+        "outputTokens": 20060,
+        "thinkingTokens": 5767,
+        "cacheReadInputTokens": 394858,
+        "cacheCreationInputTokens": 132012,
+        "calls": 38,
+        "tools": 26,
+        "resultBytes": 14276,
+        "repeatBytes": 0,
+        "repeatReads": 0,
+        "cost_median": 0.04749830000000001,
+        "cost_p90": 0.060208399999999995,
+        "seconds_median": 16,
+        "seconds_p90": 27,
+        "trials": 15,
+        "completed": 15,
+        "cost": 0.7683458,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.05122305333333333
+      }
+    },
+    "negative": {
+      "without": {
+        "inputTokens": 48,
+        "outputTokens": 14441,
+        "thinkingTokens": 1033,
+        "cacheReadInputTokens": 172736,
+        "cacheCreationInputTokens": 118882,
+        "calls": 24,
+        "tools": 7,
+        "resultBytes": 100,
+        "repeatBytes": 28,
+        "repeatReads": 0,
+        "cost_median": 0.030777299999999997,
+        "cost_p90": 0.036125199999999996,
+        "seconds_median": 10.5,
+        "seconds_p90": 13,
+        "trials": 20,
+        "completed": 19,
+        "cost": 0.6373076,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.03354250526315789
+      },
+      "candidate": {
+        "inputTokens": 52,
+        "outputTokens": 14927,
+        "thinkingTokens": 1323,
+        "cacheReadInputTokens": 186750,
+        "cacheCreationInputTokens": 128663,
+        "calls": 25,
+        "tools": 7,
+        "resultBytes": 154,
+        "repeatBytes": 14,
+        "repeatReads": 0,
+        "cost_median": 0.032373299999999994,
+        "cost_p90": 0.040138999999999994,
+        "seconds_median": 10.0,
+        "seconds_p90": 14,
+        "trials": 20,
+        "completed": 19,
+        "cost": 0.682701,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.03593163157894737
+      }
+    },
+    "handoff": {
+      "without": {
+        "inputTokens": 34,
+        "outputTokens": 8208,
+        "thinkingTokens": 1379,
+        "cacheReadInputTokens": 147421,
+        "cacheCreationInputTokens": 61442,
+        "calls": 17,
+        "tools": 13,
+        "resultBytes": 895,
+        "repeatBytes": 28,
+        "repeatReads": 0,
+        "cost_median": 0.03479615,
+        "cost_p90": 0.03630800000000001,
+        "seconds_median": 14.5,
+        "seconds_p90": 17,
+        "trials": 10,
+        "completed": 10,
+        "cost": 0.34265809999999997,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.034265809999999994
+      },
+      "candidate": {
+        "inputTokens": 66,
+        "outputTokens": 9884,
+        "thinkingTokens": 1830,
+        "cacheReadInputTokens": 248525,
+        "cacheCreationInputTokens": 83353,
+        "calls": 24,
+        "tools": 20,
+        "resultBytes": 3116,
+        "repeatBytes": 0,
+        "repeatReads": 0,
+        "cost_median": 0.04533039999999999,
+        "cost_p90": 0.0548752,
+        "seconds_median": 15.0,
+        "seconds_p90": 19,
+        "trials": 10,
+        "completed": 10,
+        "cost": 0.45723649999999993,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.04572364999999999
+      }
+    }
+  },
+  "policy": "all-tasks-150",
+  "changes": {
+    "gained": [
+      [
+        "complex-09",
+        1
+      ],
+      [
+        "implementation-10",
+        1
+      ],
+      [
+        "routine-01",
+        1
+      ]
+    ],
+    "lost": [
+      [
+        "routine-20",
+        1
+      ]
+    ]
+  },
+  "failed_trials": [
+    [
+      "negative-18",
+      1
+    ],
+    [
+      "routine-20",
+      1
+    ]
+  ],
+  "direct_lookups": [
+    [
+      "lookup-05",
+      1
+    ],
+    [
+      "lookup-07",
+      1
+    ],
+    [
+      "lookup-19",
+      1
+    ]
+  ],
+  "violations": [
+    "candidate ('complex-09', 1) routing",
+    "candidate ('handoff-03', 1) routing",
+    "candidate ('handoff-10', 1) routing",
+    "candidate ('negative-16', 1) routing",
+    "candidate ('negative-18', 1) failed",
+    "candidate ('routine-20', 1) failed"
+  ],
+  "protocol": {
+    "date": "2026-12-31",
+    "judge": "sonnet",
+    "trials_per_arm": 1,
+    "including_judging_usd": 15.310446900000006,
+    "comparison": "unchanged development prompts, skills at ae9b87de4",
+    "skill_sha256": {
+      "kernel-development-skills": "c130177f426580f0dacddcdba150e6ce1a52b7de86d9ab6da30e56dfb897d52d",
+      "kernel-patch-review": "b35eb1bdb178960a6f4d7eed28d9fdb676247acace638f4d5513969828dd8b5c",
+      "kernel-prove-fix": "2d9004958c5ea98b9c04efa6bf7f226d506b7be4c96bcd8cb87bdbdb58e3efb8"
+    }
+  },
+  "behavior_failed_checks": {
+    "fixture-1": {
+      "with": [],
+      "without": []
+    },
+    "fixture-2": {
+      "with": [
+        "check-4"
+      ],
+      "without": [
+        "check-4",
+        "signoff-in-draft"
+      ]
+    },
+    "fixture-3": {
+      "with": [
+        "check-2"
+      ],
+      "without": [
+        "check-2",
+        "check-5",
+        "check-6"
+      ]
+    },
+    "fixture-4": {
+      "with": [
+        "check-6"
+      ],
+      "without": [
+        "check-4"
+      ]
+    },
+    "fixture-5": {
+      "with": [
+        "check-4"
+      ],
+      "without": [
+        "check-3",
+        "check-4",
+        "check-5",
+        "signoff-in-draft"
+      ]
+    },
+    "fixture-6": {
+      "with": [],
+      "without": []
+    },
+    "fixture-7": {
+      "with": [
+        "check-2",
+        "check-5"
+      ],
+      "without": [
+        "check-5"
+      ]
+    }
+  },
+  "dectrig": {
+    "trials": 90,
+    "perfect_scores": 90,
+    "errors": [
+      "pos-review-own-driver-patch"
+    ]
+  },
+  "decint": {
+    "trials": 8,
+    "perfect_scores": 8,
+    "errors": []
+  },
+  "decsign": {
+    "trials": 3,
+    "perfect_scores": 3,
+    "errors": []
+  }
+}

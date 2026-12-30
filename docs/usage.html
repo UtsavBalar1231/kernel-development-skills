@@ -64,7 +64,7 @@
       <p>In the divider experiment, six QEMU boot logs totaled 51,960 tokens. The proof tool returned a 95-token verdict with <code>--brief</code>. An unchanged broken module, a test that already passed and a missing module all produced different verdicts. Inspect the specific run behind a surprising result. Keep the full logs available locally.</p>
       <p>These are tool output sizes. Model usage also includes the conversation, tool calls and the answer.</p>
       <h2>What a mixed workload cost</h2>
-      <p>Across 100 paired prompts, Sonnet passed 92 with the plugin and 93 without it. Estimated model spend rose from $3.36 to $4.10, excluding grading. The plugin missed four of the 15 complex investigations. This development run preceded the latest changes to test planning.</p>
+      <p>Across 100 paired prompts, Sonnet passed 98 with the plugin and 96 without it. Estimated model spend rose from $3.35 to $4.63, excluding grading. Median routine cost rose 48%. Each prompt ran once per arm on a development set. Actual usage depends on the model, host and task.</p>
       <p>For consequential tasks, name the skill and check whether your host loaded it. For a board test, ask for the running build, control, permission and recovery steps before acting.</p>
       <h2>What the earlier reviews cost</h2>
       <p>In one historical run, the multi-reader procedure found three more known bugs than the baseline and cost about five times as much per patch. That tradeoff informed the move to a single reviewer by default.</p>
@@ -92,10 +92,10 @@
         <caption>Static estimates with o200k_base, 1.0 draft against design limits</caption>
         <thead><tr><th scope="col">Text measured</th><th scope="col">Earlier</th><th scope="col">1.0</th><th scope="col">Limit</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Discovery, all three</th><td>504</td><td>226</td><td>300</td></tr>
-          <tr><th scope="row">Development</th><td>3,884</td><td>1,496</td><td>1,500</td></tr>
+          <tr><th scope="row">Discovery, all three</th><td>504</td><td>214</td><td>300</td></tr>
+          <tr><th scope="row">Development</th><td>3,884</td><td>1,484</td><td>1,500</td></tr>
           <tr><th scope="row">Review</th><td>1,947</td><td>983</td><td>1,200</td></tr>
-          <tr><th scope="row">Verification</th><td>1,921</td><td>1,025</td><td>1,100</td></tr>
+          <tr><th scope="row">Verification</th><td>1,921</td><td>1,022</td><td>1,100</td></tr>
         </tbody>
       </table>
       <p>Discovery counts only names and descriptions, including their field labels. Each complete skill file already includes its metadata. Run <code>node tools/check-context.cjs</code> in the repository with <code>tiktoken@1.0.22</code> installed under <code>tools/</code> to remeasure the current draft. A different tokenizer, a host that loads entire directories or an attached tool catalog changes what reaches the model.</p>
