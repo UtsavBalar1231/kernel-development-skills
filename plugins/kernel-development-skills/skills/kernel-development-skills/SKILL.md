@@ -1,6 +1,6 @@
 ---
 name: kernel-development-skills
-description: Develop, debug and upstream Linux kernel changes, drivers and BSPs. Use for probe failures, devicetree bindings, DTS and boot problems, Kconfig, defconfig, external modules, KASAN, crashes, regressions, KUnit, syzbot, kernel patch submissions, stable backports and vendor kernels built with Yocto, Buildroot or Kleaf. Exclude userspace-only work and microcontroller firmware.
+description: Use before answering Linux kernel development, debugging or upstreaming questions, including short requests and handoffs. Covers drivers, BSPs, device trees, boot images, Kconfig, modules, KASAN, syzbot, KUnit, sysfs ABI, backports and patch submission. Includes Yocto, Buildroot and Kleaf kernel builds. Excludes userspace and MCU firmware.
 license: MIT
 metadata:
   version: "1.0.0"
@@ -8,10 +8,9 @@ metadata:
 
 # Kernel field guide
 
-Answer the engineering decision first, then give decisive checks and
-expected results. For self-contained questions use the supplied facts.
-Skip speculative searches and recaps. On resumption compare revisions,
-configs and artifacts. Repeat checks affected by the delta.
+Answer first. Use supplied facts. On resumption compare revisions, configs
+and artifacts. Repeat affected checks. For each proposed experiment state
+the control, constants, changed variable and expected observation.
 
 ## Standing rules
 
@@ -34,13 +33,14 @@ configs and artifacts. Repeat checks affected by the delta.
 **Lookup.** Check the definition and a caller with `git grep` in the
 target revision. Cite the location. Backports make version guesses unreliable.
 
-**Diagnosis.** Compare against a working control. Name the one variable
-to change and what stays fixed. For shared resources vary consumer order
+**Diagnosis.** For shared resources vary consumer order
 and trace ownership and effects on peers. For reset tests include approval,
-recovery and build identity in the plan.
+recovery and build identity in the plan. For DMA faults check mapping
+errors before interpreting addresses.
 Check boot slot, kernel identity, loaded versus installed modules,
 initramfs, live DT, overlays and DTB source before blaming a change.
-Before any reflash, propose a one-time boot from RAM if supported.
+Before reflashing, offer a temporary RAM boot if supported (e.g.
+`fastboot boot` for a compatible unlocked target).
 Specify which kernel and DTB to load, how to confirm them and how to
 restore the normal boot path. For binding failures check exact
 names against the matching schema and its constraints.
@@ -54,17 +54,16 @@ Keep fixes independent of cleanup. Split by ownership and build each commit.
 patch review or `kernel-prove-fix` for a controlled before/after experiment.
 Run one workflow. Otherwise use the matching section below.
 
+Before regenerating patches compare exact bases and prerequisites.
 For backports compare helper contracts on success and failure in both
 trees, including ownership, reference counts and concurrent teardown.
 Give a stress test that removes the device while callbacks run and
 try to rearm. Check for callbacks after teardown and stalled removal.
 
-Work solo by default. If permitted, delegate one unresolved consequential
-question to an independent verifier, or two disjoint investigations for a
-complex failure. Give each a precise question, revision and source locations.
-Request concise evidence. Keep one writer and one operator per test device.
-No recursive delegation. If evidence conflicts, name the decisive next test.
-Stop when the question is answered.
+Work solo. If permitted, delegate at most two independent questions.
+Specify revision, locations and evidence needed. Keep one writer and
+one operator per device. No recursive delegation. Resolve conflicts
+with a decisive test.
 
 ## Open one relevant section at a time
 
@@ -104,11 +103,13 @@ Select checks by the change and its consumers.
   teardown. Inspect every path that can rearm work on the target kernel.
 - DT: `make dt_binding_check DT_SCHEMA_FILES=<file>` and
   `make CHECK_DTBS=y <vendor>/<board>.dtb`. Check the composite DTB for overlays.
-- Kconfig: save `.config` before replacement. Compare resolved configs with
+- Kconfig: locate and back up the effective config (`O=`, `KCONFIG_CONFIG`)
+  before replacement. Compare resolved configs with
   `scripts/diffconfig` after `make olddefconfig`. Link each commit with legal
   built-in, modular and disabled dependencies.
-- New ABI: identify a real user, compare existing interfaces and test boundary
-  and malformed writes. Verify rejection leaves state unchanged.
+- New ABI: require a real user and compare existing interfaces. Include a
+  negative test in the answer. Malformed or out-of-range writes must leave
+  state unchanged when rejected.
   Compare repeated workload runs with baseline, including cost.
 - Submission: check `references/patches.md` for tags and disclosure before
   drafting. Use `scripts/get_maintainer.pl` and `scripts/checkpatch.pl`.

@@ -1,6 +1,6 @@
 ---
 name: kernel-prove-fix
-description: Reproduce a Linux kernel bug or verify a kernel or driver fix. Compare before and after on QEMU, virtme-ng or a board, test an intermittent crash, race or hang, or write a patch testing note for an untested fix. Excludes userspace tests.
+description: Use when asked whether a Linux kernel or driver fix works, how to test it or what evidence to report. Includes test plans, interrupted experiments, cold boots, races, crashes, hangs, QEMU, virtme-ng and boards. Excludes userspace tests.
 license: MIT
 ---
 
