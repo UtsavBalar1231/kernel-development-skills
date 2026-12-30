@@ -1,0 +1,4 @@
+$ ./demo before
+ratio: target 5/4, numerator and denominator limited to 4
+ratio: got 1/1, expected 4/3
+ratio: FAIL

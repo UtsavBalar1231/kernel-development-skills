@@ -1,0 +1,22 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+cd "$(dirname "$0")" || exit 1
+capture() {
+    local file=$1 expected=$2
+    shift 2
+    printf '$ %s\n' "$*" > "captures/$file.txt" || return 1
+    "$@" >> "captures/$file.txt"
+    [[ $? == "$expected" ]]
+}
+
+./demo build || exit 1
+capture tree 0 ./demo revisions || exit 1
+capture source 0 sed -n 87,90p .build/after/rational.c || exit 1
+capture before 0 ./demo before || exit 1
+capture after 0 ./demo after || exit 1
+capture proof 0 ./demo proof || exit 1
+capture invalid 2 ./demo invalid || exit 1
+grep -qx 'ratio: got 1/1, expected 4/3' captures/before.txt &&
+grep -qx 'ratio: got 4/3, expected 4/3' captures/after.txt &&
+grep -qx SUPPORTED captures/proof.txt &&
+grep -qx INVALID captures/invalid.txt
