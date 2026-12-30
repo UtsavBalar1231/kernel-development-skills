@@ -1,4 +1,0 @@
-$ ./demo after
-ratio: target 5/4, numerator and denominator limited to 4
-ratio: got 4/3, expected 4/3
-ratio: PASS

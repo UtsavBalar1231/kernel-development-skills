@@ -10,8 +10,7 @@ your test actually exercised a fix.
 | Review a change before posting | `kernel-patch-review` | A commit range or patch and its base |
 | Check a fix | `kernel-prove-fix` | The failure signature and logs from both builds |
 
-Review and fix verification are experimental in v1. See the
-[test results and limitations](VALIDATION.md).
+Review and fix verification are experimental in v1.
 
 ## Install
 
@@ -47,9 +46,7 @@ that skill, replace `-s '*'` with `-s kernel-prove-fix` in the command.
 
 ## Try it without a kernel build
 
-Paste this into the chat. This summary uses two runs of the
-[same QEMU experiment](media/demo/README.md). You need no files or
-hardware for this question.
+Paste this into chat. The example includes all the evidence you need.
 
 ```text
 I'm writing the testing notes for a Linux kernel fix. Which result
@@ -103,8 +100,6 @@ or newer. Review commands before running them on a build host or board.
   your browser from a checkout to read it offline.
 - [Usage and cost](docs/usage.html) explains what adds context and when
   to ask for a deeper review.
-- [Hand off an investigation](docs/handoff.md) when the build machine
-  or test board is on another host.
 - [Contributing](CONTRIBUTING.md) covers development and validation.
 
 ## License and trademarks

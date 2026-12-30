@@ -1,5 +1,0 @@
-$ ./demo revisions
-lib/math/rational.c
-parent  dc5c5ad79f0c
-fix     323dd2c3ed06
- 1 file changed, 50 insertions(+), 13 deletions(-)

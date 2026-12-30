@@ -1,7 +1,0 @@
-$ ./demo invalid
-before-01  fault        0.4s  ratio: FAIL
-after-01   invalid      0.6s  changed code not shown to be reached
-
-INVALID
-1 of 2 runs could not be judged (after-01: changed code not shown to be reached), so there is no result.
-output: .build/pair-boiNhq

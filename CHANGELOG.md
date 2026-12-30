@@ -21,8 +21,6 @@ workflows.
   saves the logs behind each verdict.
 - The offline guide includes a worked QEMU example
   and instructions for continuing an investigation on another host.
-- The [validation report](VALIDATION.md) covers routing, behavior, costs
-  and the limits of the patch review pilot.
 
 ### Changed
 

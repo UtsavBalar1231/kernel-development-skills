@@ -12,6 +12,5 @@ __pycache__/
 *.swp
 *.swo
 
-# Local tooling and release archives
+# Local tooling
 /tools/node_modules/
-/media/out/
