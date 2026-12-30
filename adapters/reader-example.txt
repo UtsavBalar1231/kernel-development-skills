@@ -1,0 +1,11 @@
+Review this complete Linux driver hunk, which removes the only lock. Two independent workqueues call account() concurrently on the same struct stats. Use exactly one independent reader to check for lost updates. Work from this hunk alone. Give one combined answer and do not change files.
+diff --git a/drivers/misc/demo.c b/drivers/misc/demo.c
+--- a/drivers/misc/demo.c
++++ b/drivers/misc/demo.c
+@@ -22,6 +22,4 @@
+ static void account(struct stats *s)
+ {
+-       mutex_lock(&s->lock);
+        s->packets++;
+-       mutex_unlock(&s->lock);
+ }

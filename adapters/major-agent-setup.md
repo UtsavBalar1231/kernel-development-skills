@@ -67,6 +67,91 @@ skill in the trace. In a fresh session ask for a userspace Python review.
 No kernel skill should load. Test explicit selection separately. Only try
 [delegation](roles.md) when the host and budget permit it.
 
+### Repeatable live checks
+
+Use the [12 paired requests](smoke.tsv) to distinguish model answers from
+actual skill activation. Run each prompt twice in separate empty projects
+and isolated configuration homes. Preserve the same model, effort and tools
+in both arms. Use an existing subscription with metered usage. Keep
+credentials, traces and project-specific paths outside this checkout.
+
+1. For the baseline remove all kernel skills from the isolated environment.
+   For the candidate, install all three when `install` is `all`, otherwise
+   install only the named directory. Never expose the criteria to the model.
+2. Pass the exact `prompt` to each session. Allow read-only tools. Enable
+   workers only for `delegate`. Verify one completed independent review and
+   a single combined answer for that case.
+3. Check the final answer against `criterion` separately from activation.
+   For Claude Code confirm a successful Skill tool result. For Codex
+   inspect the completed command and returned skill text. A search for a
+   file or a claim in the answer is insufficient. Check for the exact
+   `skill` in the candidate and no kernel skill for `none` or any baseline.
+4. Record usage across all attempts. Stop on missing metering. Report
+   any separate diagnostic reruns outside the original scores.
+
+On Codex CLI, put each installed skill under `~/.agents/skills/` in the
+isolated home. Point `CODEX_HOME` at a separate clean configuration directory
+with access to the test account. In an empty working directory run the
+following with `prompt` set from the table. Replace `--no-subagents` with
+`--subagents` for `delegate`.
+
+```sh
+codex exec --json --ephemeral --skip-git-repo-check --ignore-user-config \
+  --no-read-memories --no-subagents --sandbox read-only --web-search disabled \
+  --model gpt-6.2-sol --effort low "$prompt"
+```
+
+### Linux smoke results, 31 December 2026
+
+Claude Code 2.1.358 with Sonnet 5.6 matched all 12 expected routes.
+The no-plugin arm loaded no kernel skills. The judge passed 10/12
+answers with skills and 9/12 without. Both arms missed the shopping
+basket criterion and requested the patch instead of starting a reader
+from the brief description. A separate run with a concrete diff used
+one reader and returned a combined lost-update analysis. Estimated model
+cost excluding grading was $0.531 with skills and $0.456 without.
+
+For the separate reader diagnostic, use the [supplied hunk](reader-example.txt).
+Keep its result separate from the twelve original requests.
+
+Codex CLI 0.180.0 ran the 12 prompts in each arm with GPT-6.2 Sol at low
+effort. Each run used an empty project and an isolated home. The checks
+exercised standalone skill directories. They do not establish that native
+plugin installation behaves identically.
+
+| Candidate requests | Matching routes | Observation |
+| --- | ---: | --- |
+| Automatic selection | 1/3 | Correct review and cold-boot answers without a recorded skill read |
+| Unrelated requests | 3/3 | No kernel skill read |
+| Named skill installed alone | 3/3 | All three read the intended skill |
+| Handoff and verification | 2/2 | Both read the intended skill |
+| Independent review | 1/1 | Review skill read, one reader started and a wait returned |
+
+The baseline had no successful kernel skill reads. Its independent reader
+failed to start. For the candidate the parent reported agreement but the
+trace lacked an explicit reader completion event. A separate diagnostic
+with the actual counter increment and lock removal in a diff recorded
+one completed reader and a combined answer explaining the lost update.
+Keep this diagnostic outside the 12 paired trials.
+
+| Codex turn totals | Input including cache | Cached input | Output | Estimated USD |
+| --- | ---: | ---: | ---: | ---: |
+| Without skills | 245,380 | 214,468 | 3,080 | $0.1141 |
+| With skills | 393,133 | 341,239 | 4,042 | $0.1783 |
+
+At [standard short-context API prices](https://developers.openai.com/api/docs/pricing/)
+of $2, $0.10 and $10 per million uncached input, cached input and output
+tokens respectively, reported usage rose 56.3% in this small mixed sample.
+This exceeds the 50% target. The estimate uses the CLI turn totals once.
+The CLI did not show separate worker charges or subscription billing.
+The sample includes different delegation outcomes and cannot establish a
+routine-task cost ratio.
+
+GitHub CLI also placed all three skills for Copilot, Cursor, Gemini CLI
+and OpenCode in separate clean projects. All 12 installed bodies matched
+the source, and all six helpers answered `--help` in each project. Live
+routing on these four hosts remains unverified.
+
 ### Platform limits
 
 | Environment | Expected work | Verification |
