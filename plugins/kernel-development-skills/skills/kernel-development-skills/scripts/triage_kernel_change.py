@@ -10,10 +10,11 @@ own build wrapper, run the equivalent targets through that wrapper instead.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Optional
 
@@ -427,6 +428,42 @@ def render(paths: list[str], wrapper: Optional[str], tree: Optional[Path] = None
     return "\n".join(lines)
 
 
+def plan(paths: list[str], wrapper: Optional[str], tree: Path) -> dict:
+    entries = []
+    for path in paths:
+        item = classify(path, tree)
+        entries.append(dict(asdict(item), path=path, references=sorted(item.references)))
+    return {"wrapper": wrapper, "common_checks": COMMON_CHECKS if paths else [], "paths": entries}
+
+
+def brief(report: dict) -> str:
+    entries = report["paths"]
+    if not entries:
+        return "No changed paths found. Pass paths explicitly or use --against REV."
+    kinds = sorted({kind for entry in entries for kind in entry["kinds"]})
+    refs = sorted({ref for entry in entries for ref in entry["references"]})
+    checks = dict.fromkeys(check for entry in entries for check in entry["checks"])
+    lines = [f"{len(entries)} path(s), {len(checks)} specific check(s). " + ", ".join(kinds)]
+    if report["wrapper"]:
+        lines.append("Use the tree's build wrapper: " + report["wrapper"])
+    if refs:
+        lines.append("References: " + ", ".join(refs))
+    lines.extend(dict.fromkeys(rule for entry in entries for rule in entry["guardrails"]))
+    lines.extend(checks)
+    # Never truncate a command mid-line. All paths, notes and shared checks
+    # remain available in JSON, even past the Markdown preview's MAX_PATHS.
+    out = []
+    remaining = 1100
+    for line in lines:
+        if len(line) > remaining or not line.isprintable():
+            out.append("Further details omitted.")
+            break
+        out.append(line)
+        remaining -= len(line) + 1
+    out.append("Full checklist and notes: use --json instead of --brief.")
+    return "\n".join(out)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__,
@@ -440,10 +477,20 @@ def main() -> int:
         type=git_revision,
         help="use files changed since REV (e.g. HEAD~1, origin/master) plus untracked files",
     )
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--brief", action="store_true", help="print a compact summary")
+    output.add_argument("--json", action="store_true", help="report all paths and their checks as JSON")
     args = parser.parse_args()
     top = git_toplevel()
     paths = args.paths or git_changed_paths(top, args.against)
-    print(render(paths, find_build_wrapper(), top or Path.cwd()))
+    wrapper = find_build_wrapper()
+    tree = top or Path.cwd()
+    if args.json:
+        print(json.dumps(plan(paths, wrapper, tree)))
+    elif args.brief:
+        print(brief(plan(paths, wrapper, tree)))
+    else:
+        print(render(paths, wrapper, tree))
     return 0
 
 

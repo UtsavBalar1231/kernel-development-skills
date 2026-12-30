@@ -586,11 +586,16 @@ def main() -> int:
         help="scan files changed since REV (e.g. HEAD~1, origin/master) plus untracked files",
     )
     parser.add_argument("--strict", action="store_true", help="exit 1 when any finding is reported")
-    parser.add_argument("--json", action="store_true", help="print findings as a JSON list on stdout")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--brief", action="store_true", help="print a compact summary")
+    output.add_argument("--json", action="store_true", help="print findings as a JSON list on stdout")
     args = parser.parse_args()
 
     missing = [raw for raw in args.paths if not Path(raw).exists()]
     if missing:
+        if args.brief:
+            print(f"error: {len(missing)} missing path(s), first: {missing[0][:160]!r}", file=sys.stderr)
+            return 2
         for raw in missing:
             print(
                 f"error: path does not exist: {raw}; pass paths relative to the current directory "
@@ -621,6 +626,17 @@ def main() -> int:
         print("No .c or .h files to scan.")
     elif not findings:
         print(f"No advisory kernel API pattern findings in {scanned} file(s).")
+    elif args.brief:
+        print(f"{len(findings)} advisory finding(s) in {scanned} file(s) scanned.")
+        # Show different rules before reporting repeated instances.
+        examples = {}
+        for finding in findings:
+            examples.setdefault(finding.rule, finding)
+        for finding in list(examples.values())[:5]:
+            tag = " [heuristic]" if finding.heuristic else ""
+            path = finding.path if len(finding.path) <= 120 else "..." + finding.path[-117:]
+            print(f"{path!r}:{finding.line}: {finding.rule}{tag}")
+        print("Omit --brief for all locations and replacement advice.")
     else:
         print("Advisory kernel API pattern findings:")
         for finding in findings:

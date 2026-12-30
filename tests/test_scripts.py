@@ -59,6 +59,31 @@ class KernelTreeCase(unittest.TestCase):
 
 
 class TriageTest(KernelTreeCase):
+    def test_brief_and_json_cover_every_path(self) -> None:
+        paths = [f"drivers/foo/x{i}.c" for i in range(80)] + ["arch/arm/boot/dts/foo.dtsi"]
+        brief = run_script("triage_kernel_change.py", "--brief", *paths, cwd=self.tree)
+        self.assertEqual(brief.returncode, 0, brief.stderr)
+        self.assertLess(len(brief.stdout), 1200)
+        for hint in ("81 path(s)", "Shared .dtsi", "build.sh", "--json", "omitted"):
+            self.assertIn(hint, brief.stdout)
+        result = run_script("triage_kernel_change.py", "--json", *paths, cwd=self.tree)
+        plan = json.loads(result.stdout)
+        self.assertEqual([entry["path"] for entry in plan["paths"]], paths)
+        self.assertIn("devicetree.md", plan["paths"][-1]["references"])
+        self.assertTrue(plan["common_checks"])
+        self.assertIn("build.sh", plan["wrapper"])
+
+    def test_no_paths_and_mode_conflict(self) -> None:
+        for mode in ("--brief", "--json"):
+            result = run_script("triage_kernel_change.py", mode, cwd=self.tree)
+            self.assertEqual(result.returncode, 0)
+            if mode == "--brief":
+                self.assertIn("No changed paths", result.stdout)
+            else:
+                self.assertEqual(json.loads(result.stdout)["paths"], [])
+        result = run_script("triage_kernel_change.py", "--brief", "--json", cwd=self.tree)
+        self.assertEqual(result.returncode, 2)
+
     def test_default_mode_lists_untracked_files_from_a_subdirectory(self) -> None:
         write(self.tree / "drivers/hwmon/new.c", "int new;\n")
         result = run_script("triage_kernel_change.py", cwd=self.tree / "drivers/hwmon")
@@ -102,6 +127,18 @@ class TriageTest(KernelTreeCase):
 
 
 class ApiCheckerTest(KernelTreeCase):
+    def test_brief_preserves_totals_and_strict_status(self) -> None:
+        write(self.tree / "drivers/foo.c", "strcpy(a, b);\n" * 1000 + "del_timer(&t);\n")
+        result = run_script("check_kernel_api_patterns.py", "--brief", "--strict", "drivers/foo.c", cwd=self.tree)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("1001 advisory", result.stdout)
+        self.assertIn(":1001:", result.stdout)
+        self.assertEqual(result.stdout.count("strcpy"), 1)
+        self.assertLess(len(result.stdout), 500)
+        missing = run_script("check_kernel_api_patterns.py", "--brief", "gone", "missing", cwd=self.tree)
+        self.assertEqual(missing.returncode, 2)
+        self.assertIn("2 missing", missing.stderr)
+
     def findings(self, *args: str, cwd: Path) -> list:
         result = run_script("check_kernel_api_patterns.py", "--json", *args, cwd=cwd)
         self.assertEqual(result.returncode, 0, result.stderr)
