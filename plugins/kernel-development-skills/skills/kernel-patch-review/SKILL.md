@@ -15,6 +15,11 @@ that tree's APIs. For series, backports or rerolls,
 read the matching section of `references/series.md`.
 For Sashiko reports use `references/sashiko.md` only as needed.
 
+When resuming, compare old and new ranges with `git range-diff` and
+recheck each unresolved comment against current source. Reopen any
+dismissal without deciding evidence. Record the line or test that settles
+it. For a procedural question, explain the checks using the facts provided.
+
 Start with **standard**, one reviewer. For a question about one hunk
 or bot claim, trace just that path and its dependencies. State the scope.
 A series alone never triggers delegation.
