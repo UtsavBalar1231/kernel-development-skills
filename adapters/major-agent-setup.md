@@ -1,13 +1,18 @@
 # Agent harness setup
 
-The portable artifact is one Agent Skill directory:
+The portable artifacts are three Agent Skill directories, each complete on its
+own:
 
 ```text
 plugins/kernel-development-skills/skills/kernel-development-skills/
+plugins/kernel-development-skills/skills/kernel-patch-review/
+plugins/kernel-development-skills/skills/kernel-prove-fix/
 ```
 
+Where a command below names the first one, repeat it for the others you want.
+
 Harnesses with a plugin system install it through the manifests in this
-repository. Every other harness that reads Agent Skills uses the directory
+repository. Every other harness that reads Agent Skills uses the directories
 directly, by copy or symlink.
 
 Each entry says how its commands were checked:
@@ -19,6 +24,61 @@ Each entry says how its commands were checked:
 
 Paths and commands move between releases, so check the harness's own docs if
 something does not match.
+
+## Choose a host
+
+Use one installation route. Avoid adding the same skills through both a
+plugin and a skills directory. For routine work, stop after installation.
+[Optional readers](roles.md) and [usage guidance](efficiency.md) live outside
+the plugin so they stay out of normal sessions.
+
+The Linux checks below used separate empty projects and config homes on
+2026-12-30. They exercised **local installation** with no inference calls.
+Earlier checks of remote or individual installs are labeled in the sections
+below. Treat explicit and automatic invocation and worker dispatch as
+unverified for a new client version until you see them in a session trace.
+
+| Client | Local check | How to request a review |
+| --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) 2.1.358 | Local marketplace install, all three skills. Native reader profiles passed strict component validation | Select the plugin's review skill in the slash menu |
+| [Codex](https://developers.openai.com/plugins/build/skills) 0.180.0 | Local marketplace install, all three skills. Reader TOML parsed and matched Claude instructions | Select `$kernel-patch-review` |
+| [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) | GitHub CLI placement only. Copilot 0.0.372 did not advertise plugin commands | Name the skill in your request |
+| [Cursor](https://cursor.com/docs/context/skills) | GitHub CLI placement only, client absent | Name the skill in your request |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | GitHub CLI placement only, client absent | Name the skill in a trusted workspace |
+| [OpenCode](https://opencode.ai/docs/skills/) | GitHub CLI placement only, client 2.4.5 present | Name the skill in your request |
+
+For the four placement checks run this in an empty test project. Set
+`agent` to `github-copilot`, `cursor`, `gemini-cli` or `opencode`.
+
+```bash
+guide=/path/to/kernel-development-skills
+agent=github-copilot
+gh skill install --from-local "$guide" --all --agent "$agent" --scope project
+```
+
+GitHub CLI 2.108.0 wrote the three directories under `.agents/skills/`.
+Its preview reported unreadable directories even though installation succeeded.
+Check the installed files. Local installs add an absolute source path to
+frontmatter. Keep those copies out of public commits.
+
+For a live smoke test, first ask “Review the last Linux driver commit for
+lifetime errors” without naming a skill. Look for a read of the patch review
+skill in the trace. In a fresh session ask for a userspace Python review.
+No kernel skill should load. Test explicit selection separately. Only try
+[delegation](roles.md) when the host and budget permit it.
+
+### Platform limits
+
+| Environment | Expected work | Verification |
+| --- | --- | --- |
+| Linux | Local inspection, builds, QEMU and attached targets with the required tools and permissions | Installation checks above. Verify build, acceleration and device access separately |
+| macOS | Installation and static analysis, then a [handoff](../docs/handoff.md) to Linux for builds and device tests | Native checks pending. Use a case-sensitive volume for kernel source |
+| WSL2 | Linux tools and builds in the distribution filesystem. Check virtualisation and device access before testing | Native checks pending |
+
+On each platform, repeat the clean install, verify all three skill bodies,
+run the bundled helpers with `--help`, then try static triage on a trusted
+fixture before testing model invocation. Use the same revision and Git
+configuration for comparisons. Never infer hardware access from installation.
 
 ## Packaging files in this repository
 
@@ -41,9 +101,10 @@ the harness-specific manifests.
 - Project skills: `.claude/skills/`, in the working directory and its
   parents up to the repository root.
 - User skills: `~/.claude/skills/`.
-- `AGENTS.md`: read only when no `CLAUDE.md` exists in or above the working
-  directory. If a `CLAUDE.md` exists, import `AGENTS.md` from it with an
-  `@AGENTS.md` line.
+- [Project instructions](https://code.claude.com/docs/en/memory) in Claude
+  Code 2.1.277 and later can fall back to `AGENTS.md` when no `CLAUDE.md`,
+  `.claude/CLAUDE.md` or `CLAUDE.local.md` exists in or above the working
+  directory. To include both, import `@AGENTS.md` from `CLAUDE.md`.
 
 Plugin install (tested):
 
@@ -118,8 +179,8 @@ Source" from the command palette, or add the repository to the
 The cloud coding agent reads `.github/skills/`, `.claude/skills/`, and
 `.agents/skills/` in the repository it works on. Install the skill into a
 repository with `gh skill`, which needs GitHub CLI 2.90.0 or later. The
-remote install was tested with `--dir`; the `--agent` and `--scope` form below
-was not:
+remote install was tested with `--dir`. The local install above uses
+`--agent` and `--scope`. This remote variant is untested.
 
 ```bash
 gh skill install UtsavBalar1231/kernel-development-skills kernel-development-skills \
@@ -271,6 +332,13 @@ Install (documented, not tested):
 ```bash
 amp skill add UtsavBalar1231/kernel-development-skills --global
 ```
+
+## OpenCode
+
+[OpenCode skills](https://opencode.ai/docs/skills/) can live in
+`.opencode/skills/` or the compatible project path `.agents/skills/`.
+Use the local installation above. Keep the skills outside always-loaded
+project instructions. Worker prompts can be used as sequential checks.
 
 ## Harnesses that only need a copy or symlink
 
