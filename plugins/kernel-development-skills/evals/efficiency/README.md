@@ -89,8 +89,12 @@ Both modes list direct lookups and the IDs of answers gained or lost
 against the matched baseline. Inspect the corresponding answers before
 attributing a difference to the skill.
 
-The release targets are at most 5% extra median cost for routine work,
-30% at its 90th percentile and 10% extra cost per completed task overall.
+The release check requires every candidate trial to succeed, including
+trials where both arms fail. A win elsewhere cannot offset a miss.
+Total cost, cost per completed task and both routine metrics (median and
+90th percentile) may each reach 150% of their no-plugin counterpart.
+Use the same model and judge for both arms. Keep all failed trial IDs
+in the report and report any later reruns separately.
 A zero or unavailable baseline cannot establish a passing comparison.
 Include failures in spend. Keep the existing per-group completion checks.
 An automated pass still requires independent review of difficult tasks

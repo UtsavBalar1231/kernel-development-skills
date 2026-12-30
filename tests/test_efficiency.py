@@ -98,10 +98,33 @@ class EfficiencyTests(unittest.TestCase):
     def test_release_cost_targets(self):
         rows = responses()
         for row in rows[1::2]:
-            row["cost"] = 1.11
-        self.assertFalse(E["compare"](rows, "plugin")["violations"])
+            row["cost"] = 1.50
+        self.assertFalse(E["compare"](rows, "plugin", release=True)["violations"])
+        for row in rows[1::2]:
+            row["cost"] += .001
         self.assertEqual(set(E["compare"](rows, "plugin", release=True)["violations"]),
-                         {"cost_median", "cost_per_success"})
+                         {"cost_median", "cost_p90", "total_cost", "cost_per_success"})
+
+    def test_release_cannot_offset_failed_trials(self):
+        rows = responses()
+        for row in rows[:2]:
+            row["success"] = False
+        report = E["compare"](rows, "plugin", release=True)
+        self.assertFalse(report["changes"]["lost"])
+        self.assertEqual(report["failed_trials"], [("lookup-01", 1)])
+        self.assertTrue(report["violations"])
+        repeated = responses() + [dict(r, trial=2) for r in rows]
+        report = E["compare"](repeated, "plugin", repeats=2, release=True)
+        self.assertEqual(report["failed_trials"], [("lookup-01", 2)])
+        self.assertTrue(report["violations"])
+
+    def test_release_compares_total_even_if_baseline_fails(self):
+        rows = responses()
+        for row in rows[::2]:
+            row["success"] = False
+        rows[0]["success"] = True
+        rows[-1]["cost"] = 52
+        self.assertIn("total_cost", E["compare"](rows, "plugin", release=True)["violations"])
 
     def test_trace_cumulative_and_import(self):
         part = dict(type="tool_use", name="Read", id="read", input={"file_path": "test"})

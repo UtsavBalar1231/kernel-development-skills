@@ -214,7 +214,8 @@ def compare(rows, candidate, repeats=1, pilot=False, *, release=False):
         if current["completed"] < base["completed"] or not current["completed"]:
             violations.append(f"{name} completion")
         if name == "routine":
-            for metric, multiplier in (("cost_median", 1.05 if release else 1.15), ("cost_p90", 1.30)):
+            for metric, original in (("cost_median", 1.15), ("cost_p90", 1.30)):
+                multiplier = 1.50 if release else original
                 if base[metric] == 0:
                     raise ValueError("routine baseline cost unavailable")
                 if current[metric] > base[metric] * multiplier + 1e-10:
@@ -224,14 +225,22 @@ def compare(rows, candidate, repeats=1, pilot=False, *, release=False):
     for key in sorted(expected):
         if base[key]["success"] != current[key]["success"]:
             changes["gained" if current[key]["success"] else "lost"].append(key)
+    failures = [key for key in sorted(expected) if not current[key]["success"]]
     if release:
+        # A tie on an unsuccessful task is still a failed release check.
+        violations.extend(f"{candidate} {key} failed" for key in failures)
         costs = results["all"]
+        if costs["without"]["cost"] <= 0 or costs[candidate]["cost"] <= 0:
+            raise ValueError("missing total cost")
+        if costs[candidate]["cost"] > costs["without"]["cost"] * 1.50 + 1e-10:
+            violations.append("total_cost")
         reference = costs["without"]["cost_per_success"]
         measured = costs[candidate]["cost_per_success"]
-        if not reference or measured is None or measured > reference * 1.10 + 1e-10:
+        if not reference or measured is None or measured > reference * 1.50 + 1e-10:
             violations.append("cost_per_success")
     return {"pilot": pilot, "environment": environment.pop(), "groups": results,
-            "policy": "release" if release else "original", "changes": changes,
+            "policy": "all-tasks-150" if release else "original", "changes": changes,
+            "failed_trials": failures,
             "direct_lookups": sorted(direct), "violations": violations}
 
 
@@ -248,8 +257,7 @@ def main():
     gate.add_argument("--repeats", type=int, default=1)
     gate.add_argument("--pilot", action="store_true")
     gate.add_argument("--release", action="store_true",
-                      help="allow successful direct lookups, cap median overhead at 5%% "
-                           "and overall cost per success at 10%%")
+                      help="require every candidate trial to pass with at most 50%% extra cost")
     args = parser.parse_args()
     try:
         if args.action == "generate":
