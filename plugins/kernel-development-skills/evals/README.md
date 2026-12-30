@@ -34,6 +34,29 @@ directory. Run each case once with the skill and once without it, grade every
 assertion with quoted evidence, and compare pass rates, as described in
 <https://agentskills.io/skill-creation/evaluating-skills>.
 
+To run all seven original prompts, generate native cases into a new directory.
+The generator copies each assertion into its own grader. For the four tasks
+with attachments it writes a shell script that materializes only the listed
+files. Check the scripts before enabling scaffolding. The host executes them
+with your permissions. The agents have read-only tools and can propose edits.
+
+```sh
+p=plugins/kernel-development-skills
+python3 "$p/evals/make_behavior.py" "$p/evals/generated-behavior"
+claude plugin eval "$p" --tag original-behavior --scaffold --keep-temp \
+  --ablation with-without --runs 1 --model sonnet --judge-model sonnet \
+  --threshold 0 --no-publish --output-dir "$p/evals/results/original"
+python3 "$p/evals/check_behavior.py" "$p/evals/results/original/aggregate-result.json"
+```
+
+The zero threshold collects all results. The checker lists failed assertions
+by arm and independently checks drafts for a submitter sign-off. Exit 0
+requires every candidate assertion to pass, 1 means a missed check and 2
+means an incomplete or mismatched report. Inspect quoted evidence separately. A missing fixture or failed
+start invalidates the affected comparison. Keep reports and traces private.
+Reuse unchanged generated cases or move the old directory out of the plugin
+before regenerating.
+
 `behavior/` holds a native copy of the one case that needs no fixture files
 (id 7), graded by an LLM judge, so both arms run with one command:
 
@@ -43,10 +66,8 @@ claude plugin eval plugins/kernel-development-skills --tag behavior \
 ```
 
 `evals.json` stays the source for the prompt and the assertions; change it
-first and mirror the edit in `behavior/`. A case whose assertions also pass
-without the plugin proves nothing and gets replaced. An out-of-tree module
-vermagic case was dropped for that reason: the model answered it correctly on
-its own.
+first and mirror the edit in `behavior/`. Preserve shared successes and
+failures in each comparison. Version any future changes to the task bank.
 
 ## Integration and certification
 
