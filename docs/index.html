@@ -64,7 +64,7 @@ claude plugin install kernel-development-skills@kernel-development-skills</code>
         <p>See the <a href="https://github.com/UtsavBalar1231/kernel-development-skills/blob/main/adapters/major-agent-setup.md">agent setup guide</a> for Copilot, Cursor, Gemini CLI, OpenCode and other clients.</p>
         <p>The helpers use Python 3.9 or newer. Use Git for revision checks and a POSIX host for the test runner. Plan builds and guest boots on Linux. On macOS or WSL2, check that your actual toolchain and virtualization support match the test before running it.</p>
       </details>
-      <p>Start a fresh session at the root of a trusted Linux checkout. Ask “Which Kconfig option enables this driver? Show the definition in this tree.” If the host misses the skill, name <code>kernel-development-skills</code> explicitly and check its discovery list.</p>
+      <p>Start a fresh session at the root of a trusted Linux checkout. Ask “Which Kconfig option enables this driver? Show the definition in this tree.” If the skill does not load, check the list of installed skills and name <code>kernel-development-skills</code> in your request.</p>
       <p>For an unfamiliar submission, inspect the diff as data. Keep builds and reproducers in an isolated environment without secrets or network access.</p>
     </div>
   </section>
@@ -74,7 +74,7 @@ claude plugin install kernel-development-skills@kernel-development-skills</code>
     <div>
       <h2>My sensor never probes</h2>
       <p class="lead">“I enabled the sensor in the DTS. Trace it from the running board to the probe function. Leave the board untouched.”</p>
-      <p>Start by checking the running system. On a Linux target using devicetree, a read-only inspection might begin here.</p>
+      <p>On a Linux target using devicetree, start with these read-only checks.</p>
       <pre tabindex="0"><code>uname -r
 ls /sys/bus/i2c/devices/
 find /sys/firmware/devicetree/base -name 'sensor@*'</code></pre>
@@ -99,7 +99,7 @@ find /sys/firmware/devicetree/base -name 'sensor@*'</code></pre>
       </picture>
       <figcaption>02 &nbsp; / &nbsp; A passing final build can hide a broken intermediate revision.</figcaption>
     </figure>
-      <p>In a linear series, suppose the second patch calls a helper that the third introduces. The final tree builds. Anyone bisecting through the second commit may hit an unrelated build failure. Move the dependency earlier and recheck each intermediate revision.</p>
+      <p>Suppose patch two calls a helper introduced in patch three. The final tree builds, but a bisect can stop at patch two. Move the dependency earlier and recheck each intermediate revision.</p>
       <p>Run the static check from the kernel checkout. Set <code>SKILLS</code> to the absolute path of the directory containing the installed skills.</p>
       <pre tabindex="0"><code>git log --oneline --reverse HEAD~3..HEAD
 python3 "$SKILLS/kernel-patch-review/scripts/check_series.py" HEAD~3..HEAD --brief</code></pre>
@@ -109,7 +109,7 @@ python3 "$SKILLS/kernel-patch-review/scripts/check_series.py" HEAD~3..HEAD --bri
         <p>Compare two versions with <code>git range-diff old-base..v1 new-base..v2</code>, replacing the four refs with your own. Check which previous findings survive the rework and inspect any new changes.</p>
         <p>For a backport, identify the original fix, inspect prerequisite commits and trace the old target's error paths. A clean cherry-pick tells you only that the patch applied.</p>
       </details>
-      <p>Start with one reviewer. Reserve <a href="usage.html#depth">deep review</a> for questions that deserve independent investigation.</p>
+      <p>Start with one reviewer. Request a <a href="usage.html#depth">deep review</a> for an independent check of a specific concern, such as a race during removal.</p>
     </div>
   </section>
 
@@ -133,7 +133,7 @@ python3 "$SKILLS/kernel-patch-review/scripts/check_series.py" HEAD~3..HEAD --bri
         </video>
         <figcaption>One patch, from failure to proof &nbsp; / &nbsp; 2 min 50 s</figcaption>
       </figure>
-      <p>Try this local exercise first. It tests the runner with two shell commands that deliberately produce different exit codes. It makes no claim about a kernel.</p>
+      <p>Check the test runner with two local shell commands. One fails deliberately. The other prints the completion marker and exits successfully. You can run this example without building a kernel.</p>
       <pre tabindex="0"><code>python3 "$SKILLS/kernel-prove-fix/scripts/prove_fix.py" \
   --before 'echo REACHED; exit 1' \
   --after 'echo REACHED; echo DONE' \
@@ -143,7 +143,7 @@ python3 "$SKILLS/kernel-patch-review/scripts/check_series.py" HEAD~3..HEAD --bri
       <p>For a kernel test, use reviewed launchers for two builds of the same base. Change only the patch. Emit the first marker when execution reaches the affected path, and the last only after checking the expected behavior. Pick the run count in advance and keep the logs local. Correlated trials can overstate the strength of the result.</p>
       <details>
         <summary>A worked example from mainline</summary>
-        <p>In <a href="https://github.com/torvalds/linux/commit/323dd2c3ed06">commit 323dd2c3ed06</a>, the rational approximation helper learned to choose a closer clock ratio. Ask for 5/4 with numerator and denominator each capped at 4. The old answer, 1/1, misses by 1/4. The better answer, 4/3, misses by only 1/12.</p>
+        <p>In <a href="https://github.com/torvalds/linux/commit/323dd2c3ed06">commit 323dd2c3ed06</a>, the rational approximation helper changed how it selects a clock ratio. Ask for 5/4 with numerator and denominator each capped at 4. The old answer, 1/1, misses by 1/4. The better answer, 4/3, misses by only 1/12.</p>
         <p>An assertion on that pair tests the arithmetic. Measuring the baud rate on a physical UART requires separate equipment and a known clock source.</p>
       </details>
     </div>
@@ -167,15 +167,15 @@ python3 tools/handoff.py check handoff.json --tree "$tree"</code></pre>
   <section id="upgrade">
     <p class="number">06 &nbsp; / &nbsp; Migration</p>
     <div>
-      <h2>Coming from 0.4.4</h2>
-      <p>The install name remains <code>kernel-development-skills</code>. Update the plugin through the same host you used to install it. For a manual install, replace the main skill as a directory and copy the two additional skills you want beside it.</p>
+      <h2>Upgrade from 0.4.4</h2>
+      <p>The install name remains <code>kernel-development-skills</code>. Update the plugin through the same host you used to install it. For a manual install, replace the entire development skill directory. Copy the review or verification skill beside it if you need either one.</p>
       <p>Start a fresh session and check for duplicate copies in project and user directories. You can keep the development guide alone. To return to 0.4.4, remove the added skills and restore the original version from the tagged release.</p>
       <p><a href="usage.html">Read the measurements and choose a review depth</a></p>
     </div>
   </section>
 </main>
 <footer>
-  <span>Kernel Field Guide &nbsp; / &nbsp; Edition 1.0</span>
+  <span>Kernel Field Guide &nbsp; / &nbsp; Version 1.0.0</span>
   <a href="#main">Back to top</a>
 </footer>
 </body>

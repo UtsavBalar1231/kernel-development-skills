@@ -25,12 +25,12 @@
       <h1>How much does it use?</h1>
     </div>
     <div>
-      <p class="lead">Start with one reviewer. A targeted lookup can take a few lines of source. Four independent readers can each spend a full session investigating the same patch.</p>
+      <p class="lead">Start with one reviewer. A lookup may need just a few lines of source. For a second opinion, name the question you want another reader to check.</p>
     </div>
   </div>
   <nav class="index" aria-label="On this page">
     <a href="#depth">01 Choose a scope</a>
-    <a href="#cost">02 Review costs</a>
+    <a href="#cost">02 Measured costs</a>
     <a href="#context">03 Context size</a>
     <a href="#measure">04 Measure a session</a>
   </nav>
@@ -41,15 +41,15 @@
       <p><strong>Lookup.</strong> “Find where this symbol is defined and show the dependencies. Stop there.” Use a narrow search for the relevant configuration or API. No build or delegation is needed.</p>
       <p><strong>Standard review.</strong> “Review this commit for bugs. Keep it to one reviewer and show the deciding lines.” This is the default. Ask for the full record of dismissed concerns only when you need it.</p>
       <p><strong>Deep review.</strong> “Check whether the interrupt handler can still run after teardown. Use two independent readers at most.” Give each reader a distinct question. A host without delegation can check each path in turn, but a self-check does not establish independent agreement.</p>
-      <p><strong>Series review.</strong> Name the range and what you need checked at each revision. If the budget covers only part, require the reviewer to identify uncovered commits. A large series need not trigger a separate team for every commit.</p>
-      <p>Instructions can guide the agent. Only your host can enforce hard spending or tool limits. Keep the model you already use unless a controlled comparison gives you a reason to change.</p>
+      <p><strong>Series review.</strong> Name the range and what you need checked at each revision. If the budget covers only part, require the reviewer to identify uncovered commits. One reviewer can follow dependencies across the series.</p>
+      <p>Set hard spending and tool limits in your host, if supported.</p>
     </div>
   </section>
   <section id="cost">
     <p class="number">02 &nbsp; / &nbsp; Measurements</p>
     <div>
-      <h2>What the candidate costs</h2>
-      <p>In the latest 100 paired questions on Claude Code 2.1.358 with Sonnet 5.6, automated grading passed 97 with the plugin and 95 without. Two reviewers independently checked the misses and four sampled passes. Adjusted scores were 100 and 97. Three routing checks still failed. Estimated model spend rose 36.5%. No run launched another agent.</p>
+      <h2>What 100 questions cost</h2>
+      <p>We asked Sonnet 5.6 the same 100 questions with and without the plugin in Claude Code 2.1.358. Estimated spend rose 36.5% with the plugin. No session used a second agent.</p>
       <table>
         <caption>Estimated model charges, excluding grading</caption>
         <thead><tr><th scope="col">Scope</th><th scope="col">Without</th><th scope="col">With skills</th></tr></thead>
@@ -59,15 +59,13 @@
           <tr><th scope="row">All 100 questions, total</th><td>$3.38</td><td>$4.61</td></tr>
         </tbody>
       </table>
-      <p>Two successful short lookups bypassed the skills. Three other routes differed from expectations. One run per question cannot establish a quality gain. These are text tasks, so the figures tell us little about the cost of reviewing a large patch series or debugging hardware.</p>
+      <p>Automated grading accepted 97 answers with the plugin and 95 without. Two independent reviewers checked all rejected answers and four sampled passes. The revised scores were 100 with the plugin and 97 without. In three cases, the host skipped the expected skill or chose a different one.</p>
+      <p>Each question ran once per setup. This test cannot establish a consistent quality gain or predict the cost of reviewing a large series. For a board test, ask the agent to identify the running build, control and recovery steps before you authorize any changes.</p>
       <h3>What to keep out of the conversation</h3>
       <p>In the divider experiment, six QEMU boot logs totaled 51,960 tokens. The proof tool returned a 95-token verdict with <code>--brief</code>. An unchanged broken module, a test that already passed and a missing module all produced different verdicts. Inspect the specific run behind a surprising result. Keep the full logs available locally.</p>
       <p>These are tool output sizes. Model usage also includes the conversation, tool calls and the answer.</p>
-      <h2>Previous mixed workload comparison</h2>
-      <p>Across 100 paired prompts, Sonnet passed 98 with the plugin and 96 without it. Estimated model spend rose from $3.35 to $4.63, excluding grading. Median routine cost rose 48%. Each prompt ran once per arm on a development set. Actual usage depends on the model, host and task.</p>
-      <p>For consequential tasks, name the skill and check whether your host loaded it. For a board test, ask for the running build, control, permission and recovery steps before acting.</p>
-      <h2>What the earlier reviews cost</h2>
-      <p>In one historical run, the multi-reader procedure found three more known bugs than the baseline and cost about five times as much per patch. That tradeoff informed the move to a single reviewer by default.</p>
+      <h2>Why review starts with one reader</h2>
+      <p>An early multi-reader version listed three more known bugs than the baseline in one run. It cost about five times as much per patch.</p>
       <table>
         <caption>Second Sonnet run, 28 mainline commits, 24 known bugs</caption>
         <thead><tr><th scope="col">Setup</th><th scope="col">Mean cost</th><th scope="col">Mean time</th><th scope="col">Bugs listed</th></tr></thead>
@@ -78,7 +76,7 @@
         </tbody>
       </table>
       <p>Costs are model estimates in US dollars, excluding the grader. Subscription accounting varies by provider. The grader scored the final findings. On the held subset the same run found 11 of 13 bugs against 9 without the plugin. In the first run the multi-reader procedure found 9 against 10.</p>
-      <p>The author had seen the labels. Results are exploratory. Additional findings on patches without known fixes still require adjudication. These numbers cannot establish a reliable advantage or predict the cost of the current standard review.</p>
+      <p>The author had seen the known defects. Treat this comparison as exploratory. The standard reviewer in 1.0.0 missed both known defects in a separate two-patch pilot. The planned independent 100-patch comparison remains incomplete.</p>
       <p>Of the 13 development cases in the second multi-reader run, 12 used delegation. The agent started 43 assistants in total. Shell commands accounted for roughly 89% of the recorded tool-result characters. This is one reason to extract the first useful diagnostic and retain the full log locally.</p>
       <p><a href="https://github.com/UtsavBalar1231/kernel-development-skills/tree/main/plugins/kernel-development-skills/evals/review">Review benchmark and attribution</a></p>
     </div>
@@ -89,7 +87,7 @@
       <h2>Discovery and activation</h2>
       <p>Hosts that support progressive loading can list skill names and descriptions before opening a skill. Activation brings in its instructions. References, source reads, helper output and follow-up messages add to the working context.</p>
       <table>
-        <caption>Static estimates with o200k_base, 1.0 draft against design limits</caption>
+        <caption>Estimated token counts for 1.0.0 using o200k_base</caption>
         <thead><tr><th scope="col">Text measured</th><th scope="col">Earlier</th><th scope="col">1.0</th><th scope="col">Limit</th></tr></thead>
         <tbody>
           <tr><th scope="row">Discovery, all three</th><td>504</td><td>221</td><td>300</td></tr>
@@ -98,7 +96,7 @@
           <tr><th scope="row">Verification</th><td>1,921</td><td>1,021</td><td>1,100</td></tr>
         </tbody>
       </table>
-      <p>Discovery counts only names and descriptions, including their field labels. Each complete skill file already includes its metadata. Run <code>node tools/check-context.cjs</code> in the repository with <code>tiktoken@1.0.22</code> installed under <code>tools/</code> to remeasure the current draft. A different tokenizer, a host that loads entire directories or an attached tool catalog changes what reaches the model.</p>
+      <p>Discovery counts only names and descriptions, including their field labels. Each complete skill file already includes its metadata. Run <code>node tools/check-context.cjs</code> in the repository with <code>tiktoken@1.0.22</code> installed under <code>tools/</code> to repeat the measurement. A different tokenizer, a host that loads entire directories or an attached tool catalog changes what reaches the model.</p>
       <p>Use <code>--brief</code> on the triage, API, series and proof helpers for short output. Inspect omitted details when they could change the decision. Keep full logs outside the conversation until needed.</p>
     </div>
   </section>
@@ -118,7 +116,7 @@
   </section>
 </main>
 <footer>
-  <span>Kernel Field Guide &nbsp; / &nbsp; Edition 1.0</span>
+  <span>Kernel Field Guide &nbsp; / &nbsp; Version 1.0.0</span>
   <a href="#main">Back to top</a>
 </footer>
 </body>

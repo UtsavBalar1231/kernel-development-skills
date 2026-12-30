@@ -11,6 +11,8 @@
 
 Three [Agent Skills](https://agentskills.io) for Linux® kernel and embedded
 development. Install the whole plugin or choose a single skill.
+Patch review and fix verification are experimental in v1.0.0.
+See [test results and known limits](VALIDATION.md).
 
 | Try this in your kernel checkout | Skill |
 | --- | --- |
@@ -26,7 +28,7 @@ Short questions sometimes get answered directly.
 Start with [installation](#install) or open [the offline guide](docs/index.html)
 in a browser from a local clone. The site needs no build or server.
 
-**New in 1.0** · [Worked examples and upgrade notes](docs/index.html#upgrade) ·
+**[Download v1.0.0](https://github.com/UtsavBalar1231/kernel-development-skills/releases/tag/v1.0.0)** · [Worked examples and upgrade notes](docs/index.html#upgrade) ·
 [Watch the walkthrough (2:50)](docs/walkthrough.mp4) · [Transcript](media/transcript.md) · [Continue on another host](docs/handoff.md)
 
 <details>
