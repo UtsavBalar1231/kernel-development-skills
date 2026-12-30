@@ -36,10 +36,10 @@ jobs:
         with:
           python-version: "3.9"
       - name: Compile scripts
-        run: python3 -m py_compile "$S"/scripts/*.py
+        run: python3 -m py_compile "$P"/skills/*/scripts/*.py
       - name: Scripts answer --help
         run: |
-          for s in "$S"/scripts/*.py; do
+          for s in "$P"/skills/*/scripts/*.py; do
             python3 "$s" --help >/dev/null
           done
       - name: Unit tests
@@ -67,6 +67,23 @@ jobs:
           python3 "$S/scripts/check_kernel_api_patterns.py" "$P/evals/files/e6-lts-tree" --json >/dev/null
           python3 "$S/scripts/check_kernel_api_patterns.py" "$P/evals/files/e3-acme-sensor.diff" --json | grep -q '"rule": "strcpy"'
 
+  macos-static:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Test local analysis and evidence portability
+        run: |
+          python3 -m py_compile "$P"/skills/*/scripts/*.py
+          for suite in scripts check_series handoff filter_kernel_log; do
+            python3 -m unittest discover -s tests -p "test_$suite.py" || exit 1
+          done
+
   lint:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -81,13 +98,17 @@ jobs:
         run: |
           python3 -m pip install --disable-pip-version-check ruff==0.15.6
           ruff check --no-cache .
+      - name: Check skill context budgets
+        run: |
+          npm install --prefix tools --no-save --ignore-scripts --no-audit --no-fund tiktoken@1.0.22
+          node tools/check-context.cjs
       - name: JSON files parse
         run: |
           git ls-files '*.json' | while read -r f; do jq empty "$f" || { echo "invalid JSON: $f"; exit 1; }; done
       - name: Versions agree, tag matches, frontmatter within limits
         run: |
           python3 - <<'PY'
-          import json, os, re, sys
+          import glob, json, os, re, sys
           P = os.environ["P"]
           j = lambda p: json.load(open(p))
           cm = j(".cursor-plugin/marketplace.json")
@@ -109,14 +130,17 @@ jobs:
           ref = os.environ.get("GITHUB_REF", "")
           if ref.startswith("refs/tags/v") and ref[len("refs/tags/v"):] != next(iter(v.values())):
               errs.append(f"tag {ref} does not match manifest version {next(iter(v.values()))}")
-          d = re.search(r"^description: (.*)$", fm, re.M).group(1)
-          keys = re.findall(r"^([a-z-]+):", fm, re.M)
-          if len(d) > 1024 or any(c in d for c in "<>"):
-              errs.append("description over 1024 characters or contains angle brackets")
-          if not set(keys) <= {"name", "description", "license", "metadata", "allowed-tools"}:
-              errs.append(f"unexpected frontmatter keys: {keys}")
-          if skill.count("\n") > 500:
-              errs.append("SKILL.md over 500 lines")
+          for path in glob.glob(f"{P}/skills/*/SKILL.md"):
+              skill = open(path).read()
+              fm = skill.split("---")[1]
+              d = re.search(r"^description: (.*)$", fm, re.M).group(1)
+              keys = re.findall(r"^([a-z-]+):", fm, re.M)
+              if len(d) > 1024 or any(c in d for c in "<>"):
+                  errs.append(f"{path}: description over 1024 characters or contains angle brackets")
+              if not set(keys) <= {"name", "description", "license", "metadata", "allowed-tools"}:
+                  errs.append(f"{path}: unexpected frontmatter keys: {keys}")
+              if skill.count("\n") > 500:
+                  errs.append(f"{path}: over 500 lines")
           short = j(f"{P}/.codex-plugin/plugin.json")["interface"]["shortDescription"]
           if len(short) > 30:
               errs.append(f"Codex shortDescription over 30 characters: {short!r}")
@@ -130,7 +154,7 @@ jobs:
       - name: References over 100 lines open with a Covers line
         run: |
           rc=0
-          for f in "$S"/references/*.md; do
+          for f in "$P"/skills/*/references/*.md; do
             if [ "$(wc -l <"$f")" -gt 100 ] && ! head -12 "$f" | grep -q '^Covers:'; then
               echo "no Covers line: $f"; rc=1
             fi
@@ -150,7 +174,7 @@ jobs:
       # The PyPI release installs a CLI under a different name; pin the repo commit that ships `skills-ref`.
       - name: Install skills-ref at a pinned commit
         run: python3 -m pip install --disable-pip-version-check "git+https://github.com/agentskills/agentskills.git@69ef37e9424c0a7ea9dd2293b559e43ec8176379#subdirectory=skills-ref"
-      - run: skills-ref validate "$S"
+      - run: for s in "$P"/skills/*/; do skills-ref validate "$s" || exit 1; done
 
   claude-plugin-validate:
     runs-on: ubuntu-24.04
@@ -181,8 +205,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
-      - name: npx skills finds exactly one public skill
+      - name: npx skills finds the public skills
         run: |
           # The CLI colors its output under CI; strip ANSI escapes before matching.
           npx --yes skills@1.7.2 add . --list | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | tee "$RUNNER_TEMP/list.txt"
-          grep -q 'Found 1 skill' "$RUNNER_TEMP/list.txt"
+          grep -q 'Found 3 skills' "$RUNNER_TEMP/list.txt"

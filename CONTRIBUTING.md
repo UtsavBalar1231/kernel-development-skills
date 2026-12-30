@@ -29,15 +29,27 @@ review trap they do not list, or a harness install path that moved.
   ```bash
   claude plugin validate --strict plugins/kernel-development-skills
   claude plugin validate --strict .
-  python3 -m py_compile plugins/kernel-development-skills/skills/kernel-development-skills/scripts/*.py
+  python3 -m py_compile plugins/kernel-development-skills/skills/*/scripts/*.py
   python3 -m unittest discover -s tests
   ruff check .
+  just context
+  gh skill publish --dry-run
   npx skills add . --list
   ```
 
-  CI runs these and more on every pull request. If you change the SKILL.md
+  CI runs these and more on every pull request. If you change a SKILL.md
   description, also run the trigger suite in
   `plugins/kernel-development-skills/evals/README.md`.
+
+## Measure changes to the instructions
+
+`just context` installs a pinned tokenizer under `tools/` for maintainers.
+The installed skills have no tokenizer dependency. Keep discovery under
+300 tokens across the three skills and each reference section under 1,500.
+Review the [pilot protocol](plugins/kernel-development-skills/evals/efficiency/README.md)
+before running live comparisons. The harness uses your model quota. Include
+retries, cold cache overhead and the cost of every reader when reporting results.
+Keep traces, test logs and sealed benchmark labels out of the checkout.
 
 ## Commits
 

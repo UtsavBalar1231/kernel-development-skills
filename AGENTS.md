@@ -2,9 +2,10 @@
 
 ## Repository purpose
 
-This repository packages the `kernel-development-skills` Agent Skill for
-Claude Code, Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and every
-other agent that reads Agent Skills, Agent Plugins manifests, or `AGENTS.md`.
+This repository packages three Agent Skills, `kernel-development-skills`,
+`kernel-patch-review`, and `kernel-prove-fix`, as one plugin for Claude Code,
+Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and every other agent that
+reads Agent Skills, Agent Plugins manifests, or `AGENTS.md`.
 `adapters/major-agent-setup.md` lists how each harness discovers and installs
 it.
 
@@ -28,7 +29,14 @@ it.
   Ecosystems any tree may use (Android common kernels, Yocto, Buildroot,
   OpenWrt, distro kernels) are in scope as instances of a pattern; one SoC
   vendor's SDK layout, branch names, or board is not.
-- Keep the skill directory lean. Evals live in
+- Each skill has to work when it is installed alone. It may name another skill
+  ("if `kernel-prove-fix` is installed"), but never point into its files.
+- `kernel-patch-review` is a procedure, and agents skip procedures that read
+  like advice. Write steps as orders, give exceptions a number, and look at a
+  trace (`claude plugin eval --keep-temp`) to see that the steps were carried
+  out. Judge a change to it by the benchmark in `evals/review/`, not by how it
+  reads.
+- Keep the skill directories lean. Evals live in
   `plugins/kernel-development-skills/evals/`, outside the skill, because some
   harnesses load every file in a skill directory.
 - `scripts/index_kernel_docs.py` writes generated indexes to a per-tree cache
@@ -49,7 +57,7 @@ it.
 - Scripts are stdlib-only and must run on Python 3.9: keep
   `from __future__ import annotations`, and avoid `match` and runtime `X | Y`
   unions. Do not run `ruff format` on them; they are not ruff-formatted.
-  `tests/test_scripts.py` covers them with stdlib `unittest`; add a test with
+  `tests/` covers them with stdlib `unittest`; add a test with
   every behavior change.
 
 ## Versioning
@@ -62,7 +70,8 @@ The version lives in eight places. Change all of them together:
 - `plugins/kernel-development-skills/.cursor-plugin/plugin.json` (`.version`)
 - `.claude-plugin/marketplace.json` (`.plugins[0].version`)
 - `.cursor-plugin/marketplace.json` (`.metadata.version` and `.plugins[0].version`)
-- SKILL.md frontmatter (`metadata.version`)
+- SKILL.md frontmatter of `kernel-development-skills` (`metadata.version`); the
+  other two skills carry no version
 
 `.agents/plugins/marketplace.json` has no version field by design.
 
@@ -74,19 +83,20 @@ complete:
 ```bash
 claude plugin validate --strict plugins/kernel-development-skills
 claude plugin validate --strict .
-python3 -m py_compile plugins/kernel-development-skills/skills/kernel-development-skills/scripts/*.py
+python3 -m py_compile plugins/kernel-development-skills/skills/*/scripts/*.py
 python3 -m unittest discover -s tests
+just context
 gh skill publish --dry-run
 npx skills add . --list
 ```
 
 If Codex system skills are installed, also run
-`~/.codex/skills/.system/skill-creator/scripts/quick_validate.py` on the skill
+`~/.codex/skills/.system/skill-creator/scripts/quick_validate.py` on each skill
 directory and `~/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py`
 on the plugin directory. Most other harnesses have no validator; when adding
 one, test its install command in an isolated config home and label untested
 commands in the adapters doc.
 
-After changing the SKILL.md description, rerun the trigger suite described in
+After changing a SKILL.md description, rerun the trigger suite described in
 `plugins/kernel-development-skills/evals/README.md`; harnesses decide whether
 to load the skill from the description alone.
