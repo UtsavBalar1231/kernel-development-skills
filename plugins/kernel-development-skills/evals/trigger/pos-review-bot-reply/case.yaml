@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: pos-review-bot-reply
+description: 'Should trigger the review skill. A Sashiko report on a posted patch.'
+tags: [trigger, should-trigger, validation]
+execution:
+  model: sonnet
+  max_turns: 4
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: "got a mail from sashiko on my v1: it says two cores unbound at the same time both see num_cores == 0 and tear the device down twice. is it right or is this one of its false alarms? patch is in 0001-accel-teardown.patch"
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?kernel-patch-review"'

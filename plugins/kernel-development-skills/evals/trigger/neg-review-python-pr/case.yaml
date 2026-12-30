@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: neg-review-python-pr
+description: 'Near miss, should not trigger. Review of a userspace patch.'
+tags: [trigger, should-not-trigger, train]
+execution:
+  model: sonnet
+  max_turns: 4
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: "Review the diff in fix-retry.patch before I merge it: it changes our Python upload client to retry on HTTP 503 with exponential backoff. Any bugs?"
+graders:
+  - name: skill-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?kernel-(?:development-skills|patch-review|prove-fix)"'
+    min: 0
+    max: 0
+    arm: both

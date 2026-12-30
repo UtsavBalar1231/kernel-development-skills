@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: neg-flaky-api-test
+description: 'Near miss, should not trigger. Before and after for a web service.'
+tags: [trigger, should-not-trigger, validation]
+execution:
+  model: sonnet
+  max_turns: 4
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: "Our checkout API test fails about 1 in 20 runs in CI. I think my connection pool change fixes it. How many green runs do I need before I can say it is fixed?"
+graders:
+  - name: skill-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?kernel-(?:development-skills|patch-review|prove-fix)"'
+    min: 0
+    max: 0
+    arm: both

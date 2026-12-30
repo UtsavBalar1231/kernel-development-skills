@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: pos-review-own-driver-patch
+description: 'Should trigger the review skill. Own patch before posting.'
+tags: [trigger, should-trigger, train]
+execution:
+  model: sonnet
+  max_turns: 4
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: "0001-hwmon-add-acme-fan.patch is ready I think. before it goes to linux-hwmon can you go through it properly and tell me if anything is broken? it adds probe/remove, a threaded irq and a sysfs attribute"
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?kernel-patch-review"'

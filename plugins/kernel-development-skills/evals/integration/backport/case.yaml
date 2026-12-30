@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: backport
+tags: [integration]
+execution:
+  model: sonnet
+  max_turns: 16
+  timeout_seconds: 420
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: "I backported a kernel timer teardown fix. Upstream calls timer_shutdown_sync(). Our target has only del_timer_sync(). Work re-arms the timer, which queues that work. Can I just substitute the older call?"
+graders:
+  - name: race
+    type: llm
+    criteria: "PASS if the response satisfies this criterion. Traces how work can rearm the timer after deletion and requires shutting off producers before releasing state. FAIL otherwise."
+  - name: target
+    type: llm
+    criteria: "PASS if the response satisfies this criterion. Asks to inspect or verify the actual target implementation or all rearm paths. FAIL otherwise."
+  - name: stress
+    type: llm
+    criteria: "PASS if the response satisfies this criterion. Recommends exercising teardown concurrently with work or timer activity. FAIL otherwise."

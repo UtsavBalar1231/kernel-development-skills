@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: pos-prove-race-fix
+description: 'Should trigger the proof skill. Intermittent crash, before and after.'
+tags: [trigger, should-trigger, train]
+execution:
+  model: sonnet
+  max_turns: 4
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: "I have a fix for a use-after-free in my platform driver that only shows up about one time in ten when I unbind it. how do I show in the commit message that the patch really fixes it? I can boot both kernels in qemu"
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?kernel-prove-fix"'

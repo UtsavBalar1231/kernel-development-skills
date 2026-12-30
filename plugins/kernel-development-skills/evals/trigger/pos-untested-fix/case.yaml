@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: pos-untested-fix
+description: 'Should trigger the proof skill. A fix found by reading code.'
+tags: [trigger, should-trigger, validation]
+execution:
+  model: sonnet
+  max_turns: 4
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: "found this missing clk_disable in a driver error path by reading the code and wrote the patch, never saw it fail. maintainer will ask how I tested it. what should I run on the board without and with the patch?"
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?kernel-prove-fix"'

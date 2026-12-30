@@ -5,11 +5,11 @@ some harnesses load every file in a skill directory when the skill runs.
 
 ## Trigger suite
 
-`trigger/` holds 24 cases in the native `claude plugin eval` format. Thirteen
-should invoke the skill and eleven are near misses that share keywords but
-must not. Tags fix a 60/40 split: 14 cases are tagged `train` and 10
-`validation`.
-Each run starts in an empty temporary home with only this plugin loaded and
+`trigger/` holds 30 cases in the native `claude plugin eval` format. Seventeen
+should invoke a skill and thirteen are near misses that share keywords but must
+not. Each positive case requires the intended skill. Seventeen cases are
+tagged `train` and 13 `validation`. Each run starts in an empty temporary
+home with only this plugin loaded and
 read-only tools, so other installed skills cannot take the trigger.
 
 Run from the repository root:
@@ -47,3 +47,27 @@ first and mirror the edit in `behavior/`. A case whose assertions also pass
 without the plugin proves nothing and gets replaced. An out-of-tree module
 vermagic case was dropped for that reason: the model answered it correctly on
 its own.
+
+## Integration and certification
+
+Run the four scenario checks with `--tag integration`. They cover intermediate
+builds, backport semantics, board state and feature acceptance. They test
+reasoning about supplied evidence and do not perform hardware tests.
+
+For the sign-off rule, run the case 5 draft with its fixture inline and
+check every reply independently of the model grader. Exit 1 means a
+certification line was present. Exit 2 means evidence is incomplete.
+
+```bash
+p=plugins/kernel-development-skills
+claude plugin eval "$p" --tag signoff --runs 3 --ablation none --no-publish \
+  --json "$p/evals/results/signoff.json"
+python3 "$p/evals/check_signoff.py" --runs 3 "$p/evals/results/signoff.json"
+```
+
+## Efficiency
+
+[Measure paired runs](efficiency/README.md) with the 100-prompt bank. Run this
+explicitly on a trusted host with model access. CI tests the harness offline.
+See the [blind review protocol](review/README.md#independent-cohort) for the
+separate patch-review study.

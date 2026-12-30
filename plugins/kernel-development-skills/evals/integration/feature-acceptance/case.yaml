@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: feature-acceptance
+tags: [integration]
+execution:
+  model: sonnet
+  max_turns: 16
+  timeout_seconds: 420
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: "I want a new Linux hwmon sysfs knob that speeds a synthetic polling loop 4%. What would justify merging the feature?"
+graders:
+  - name: measurement
+    type: llm
+    criteria: "PASS if the response satisfies this criterion. Requests repeated comparison on a real workload with a baseline and cost such as CPU time, power or latency. FAIL otherwise."
+  - name: abi
+    type: llm
+    criteria: "PASS if the response satisfies this criterion. Considers existing standard interfaces and the compatibility burden of a new ABI. FAIL otherwise."
+  - name: inputs
+    type: llm
+    criteria: "PASS if the response satisfies this criterion. Requires tests for invalid values or boundaries. FAIL otherwise."

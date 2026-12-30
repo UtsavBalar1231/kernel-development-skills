@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: series-build
+tags: [integration]
+execution:
+  model: sonnet
+  max_turns: 16
+  timeout_seconds: 420
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: "Review my kernel series. 1/2 calls foo_start() in a built-in USB driver, 2/2 introduces its declaration and definition in a new tristate module. Only the final all-built-in arm64 image was built. Is it ready?"
+graders:
+  - name: bisect
+    type: llm
+    criteria: "PASS if the response satisfies this criterion. Identifies that patch 1 cannot build independently and suggests reordering or folding the dependency. FAIL otherwise."
+  - name: link
+    type: llm
+    criteria: "PASS if the response satisfies this criterion. Explains why the built-in caller cannot depend on a module-only or absent implementation unless guarded. FAIL otherwise."
+  - name: evidence
+    type: llm
+    criteria: "PASS if the response satisfies this criterion. Calls for building or linking each commit, rather than accepting a single final image. FAIL otherwise."

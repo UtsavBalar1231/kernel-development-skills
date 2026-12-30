@@ -1,0 +1,312 @@
+[
+  {
+    "name": "panel-errptr",
+    "split": "dev",
+    "commit": "07853e95424869059d7ce1cd25c800f88ee03e95",
+    "bugs": [
+      {
+        "fixed_by": "71fa1bccaa95",
+        "missed_by_sashiko": true,
+        "problem": "Incorrect error check for devm_drm_panel_alloc() which returns an error pointer instead of NULL, leading to potential invalid pointer dereferences on allocation failure."
+      }
+    ]
+  },
+  {
+    "name": "pinctrl-map-leak",
+    "split": "dev",
+    "commit": "aaaf31be04260316036f50a05b7d015c0d36b55a",
+    "bugs": [
+      {
+        "fixed_by": "17007cd70060",
+        "missed_by_sashiko": true,
+        "problem": "Memory leak of pinctrl maps in pinctrl_generic_to_map() due to missing deallocation when subsequent map addition or configuration parsing steps fail."
+      }
+    ]
+  },
+  {
+    "name": "gpio-virtuser-lock",
+    "split": "dev",
+    "commit": "c3e2a8aef28c48a94c0cf0525ca96aa308bcf961",
+    "bugs": [
+      {
+        "fixed_by": "a4fa45c1d980",
+        "missed_by_sashiko": true,
+        "problem": "Missing device lock synchronization when calling device_is_bound in gpio_virtuser_device_activate."
+      }
+    ]
+  },
+  {
+    "name": "icm42607-suspend-ret",
+    "split": "dev",
+    "commit": "3007c1530f96f2a2ecf8ca545d1feddc40c8451b",
+    "bugs": [
+      {
+        "fixed_by": "c1774272c76e",
+        "missed_by_sashiko": true,
+        "problem": "The runtime suspend callback unconditionally returns success even if turning off the sensors fails, causing the PM core to incorrectly mark the device as suspended while sensors remain powered on."
+      }
+    ]
+  },
+  {
+    "name": "gpio-shared-race",
+    "split": "dev",
+    "commit": "49416483a953662aa53c6d9bef651757d4a95ba5",
+    "bugs": [
+      {
+        "fixed_by": "476e44d06fc1",
+        "missed_by_sashiko": false,
+        "problem": "A race condition occurs when matching a reset-gpio reference with a consumer firmware node due to missing locking, and a lockdep false-positive is triggered."
+      },
+      {
+        "fixed_by": "0fe50631791b",
+        "missed_by_sashiko": false,
+        "problem": "the wrong firmware node is assigned to the shared reference for the reset-gpio use-case"
+      }
+    ]
+  },
+  {
+    "name": "dts-panel-typo",
+    "split": "dev",
+    "commit": "493cb869874cd301c370adf9a3f9577942c4f0f1",
+    "bugs": [
+      {
+        "fixed_by": "f135fd1bc76d",
+        "missed_by_sashiko": true,
+        "problem": "Typo in the Samsung panel compatible string using the letter 'o' instead of the number '0', which prevents the panel driver from matching and probing."
+      }
+    ]
+  },
+  {
+    "name": "dts-swapped-supplies",
+    "split": "dev",
+    "commit": "49dab7311f57e0ba81bdcd3bcf6d763cca13532b",
+    "bugs": [
+      {
+        "fixed_by": "6b1195eeb204",
+        "missed_by_sashiko": true,
+        "problem": "The USB QMP PHY vdda-phy and vdda-pll supplies are swapped in the device tree, providing incorrect voltages to the PHY and PLL."
+      }
+    ]
+  },
+  {
+    "name": "dts-iommu-cells",
+    "split": "dev",
+    "commit": "4559b435f741bb6389a30aa440307729a018ce92",
+    "bugs": [
+      {
+        "fixed_by": "770d1448435b",
+        "missed_by_sashiko": true,
+        "problem": "The PCIe iommu-map entries specify only one cell for the SID, omitting the SID mask required by the apps_smmu provider which uses 2 iommu-cells."
+      }
+    ]
+  },
+  {
+    "name": "imx6-pci-link",
+    "split": "dev",
+    "commit": "250eea5c06f5291603612cdf0c60326db4e19141",
+    "bugs": [
+      {
+        "fixed_by": "d4e0984f12ea",
+        "missed_by_sashiko": true,
+        "problem": "Linker error due to undefined symbols for pci_host_common_parse_ports and pci_host_common_delete_ports when the i.MX6 PCIe endpoint driver is enabled without host mode."
+      }
+    ]
+  },
+  {
+    "name": "iio-return-contract",
+    "split": "dev",
+    "commit": "bb21ee31f5753a7972148798fd7dfb841dd33bdb",
+    "bugs": [
+      {
+        "fixed_by": "0c569e22020f",
+        "missed_by_sashiko": true,
+        "problem": "The change in iio_read_channel_processed_scale to return 0 instead of IIO_VAL_INT on success breaks adc_tm5_get_temp which treats the new success return value as an error."
+      }
+    ]
+  },
+  {
+    "name": "inno-usb2-double-put",
+    "split": "held",
+    "commit": "ed2b5a8e6b98d042b323afbe177a5dc618921b31",
+    "bugs": [
+      {
+        "fixed_by": "e07dea3de508",
+        "missed_by_sashiko": false,
+        "problem": "double free of child_np in rockchip_usb2phy_probe() if devm_request_threaded_irq() fails"
+      }
+    ]
+  },
+  {
+    "name": "da8xx-pm-ret",
+    "split": "held",
+    "commit": "ee8e41b5044f637d9f2dc160f9099a308ec65533",
+    "bugs": [
+      {
+        "fixed_by": "08aa19de7211",
+        "missed_by_sashiko": false,
+        "problem": "The return value of devm_pm_runtime_enable() is ignored, potentially leaving the device in an inconsistent state if initialization fails."
+      }
+    ]
+  },
+  {
+    "name": "ad7606-unsigned-ret",
+    "split": "held",
+    "commit": "849cebf8dc670947e7aafc9a8fcfb3f69793837e",
+    "bugs": [
+      {
+        "fixed_by": "c5512e016817",
+        "missed_by_sashiko": false,
+        "problem": "The return variable `ret` is declared as `unsigned int` instead of `int`, preventing the detection of negative error codes."
+      }
+    ]
+  },
+  {
+    "name": "ad3552r-stack-oob",
+    "split": "held",
+    "commit": "b1c5d68ea66e511dfb16cd0e6a730488bd3c3317",
+    "bugs": [
+      {
+        "fixed_by": "978d28136c53",
+        "missed_by_sashiko": false,
+        "problem": "Out-of-bounds stack write in ad3552r_hs_write_data_source due to using the user-provided count index instead of the actual copied length for null termination."
+      }
+    ]
+  },
+  {
+    "name": "gpio-shared-deadlock",
+    "split": "held",
+    "commit": "710abda58055ed5eaa8958107633cc12a365c328",
+    "bugs": [
+      {
+        "fixed_by": "a1b836607304",
+        "missed_by_sashiko": true,
+        "problem": "A deadlock occurs during the removal of a shared GPIO proxy's parent because the mutex protecting the offset field is held for too long in gpio_device_teardown_shared."
+      },
+      {
+        "fixed_by": "310a4a9cbb17",
+        "missed_by_sashiko": true,
+        "problem": "Holding the entry lock while creating auxiliary shared proxy devices causes a deadlock."
+      }
+    ]
+  },
+  {
+    "name": "gpio-hog-once",
+    "split": "held",
+    "commit": "a23226b7c1f69eafd9ced4e037fb51c9758c0501",
+    "bugs": [
+      {
+        "fixed_by": "1f1d0812f6a8",
+        "missed_by_sashiko": true,
+        "problem": "Setting the OF_POPULATED flag on a gpio-hog node in of_gpio_notify before verifying the parent GPIO chip exists causes the hog to be permanently ignored when the chip is registered later."
+      }
+    ]
+  },
+  {
+    "name": "dts-uart-alias",
+    "split": "held",
+    "commit": "104a391bb6ff4cbb2bc0fafd34bc1bc06150f355",
+    "bugs": [
+      {
+        "fixed_by": "3385e2f77182",
+        "missed_by_sashiko": true,
+        "problem": "Missing alias for lpuart5 in the device tree causes the fsl-lpuart driver to fail probing, preventing the Bluetooth controller from working."
+      }
+    ]
+  },
+  {
+    "name": "mt8189-reg-order",
+    "split": "held",
+    "commit": "518919276c4119e34e24334003af70ab12477f00",
+    "bugs": [
+      {
+        "fixed_by": "fa917d3d5702",
+        "missed_by_sashiko": false,
+        "problem": "Reordering the register base name array caused a mismatch with hardcoded indices used by PIN_FIELD_BASE macros, breaking pin configuration."
+      }
+    ]
+  },
+  {
+    "name": "airoha-efuse-kconfig",
+    "split": "held",
+    "commit": "b7846af2e6ca87fecac0e90c15e69217e174b126",
+    "bugs": [
+      {
+        "fixed_by": "1ae37d355114",
+        "missed_by_sashiko": true,
+        "problem": "Missing ARM64 dependency in Kconfig causes a build failure on 32-bit ARM thumb2 builds with clang due to the use of arm_smccc_1_1_invoke."
+      }
+    ]
+  },
+  {
+    "name": "combphy-ssc-return",
+    "split": "held",
+    "commit": "0b31f297557fff0941769e8257198151a0fbe8bf",
+    "bugs": [
+      {
+        "fixed_by": "be2b5b17b705",
+        "missed_by_sashiko": true,
+        "problem": "The early return when SSC is disabled skips the SSC spread direction configuration for PCIe and USB3, causing USB3 link bring-up failures."
+      }
+    ]
+  },
+  {
+    "name": "gpiod-find-null",
+    "split": "held",
+    "commit": "9700b0fccf386b671e6f8401ddea6c5669cd0914",
+    "bugs": [
+      {
+        "fixed_by": "36f597bba049",
+        "missed_by_sashiko": false,
+        "problem": "gpiod_find() incorrectly returns NULL instead of ERR_PTR(-ENOENT) when a GPIO lookup fails, leading to potential NULL pointer dereferences."
+      }
+    ]
+  },
+  {
+    "name": "qusb2-pm-before-drvdata",
+    "split": "held",
+    "commit": "891a96f65ac3b12883ddbc6d1a9adf6e54dc903c",
+    "bugs": [
+      {
+        "fixed_by": "1ca52c0983c3",
+        "missed_by_sashiko": false,
+        "problem": "Enabling runtime PM before setting driver data causes a NULL pointer dereference in the runtime suspend callback, and the driver fails to properly disable runtime PM on removal."
+      }
+    ]
+  },
+  {
+    "name": "clean-kempld-irqchip",
+    "split": "dev",
+    "commit": "a25f48fd920b557e6ad02f692f690520c82f5914",
+    "bugs": []
+  },
+  {
+    "name": "clean-realtek-pm",
+    "split": "dev",
+    "commit": "9f6cfc93dde974bff44db11224bf45e68ac1752b",
+    "bugs": []
+  },
+  {
+    "name": "clean-tmp102-interval",
+    "split": "dev",
+    "commit": "92842776cc45f134a6a965cfe875e14633cb9a47",
+    "bugs": []
+  },
+  {
+    "name": "clean-ov08d10-reset",
+    "split": "held",
+    "commit": "6b4bff99c0371ccdd0869c5a690580b41ec78b69",
+    "bugs": []
+  },
+  {
+    "name": "clean-renesas-rspi",
+    "split": "held",
+    "commit": "d2c3353ddbebd07b27ded9813a665557cc0f96d7",
+    "bugs": []
+  },
+  {
+    "name": "clean-bd71828-limit",
+    "split": "held",
+    "commit": "be353c6729d087925da702cf8c0ad3cb1ae53dec",
+    "bugs": []
+  }
+]
