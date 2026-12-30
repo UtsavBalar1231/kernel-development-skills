@@ -12,11 +12,6 @@ __pycache__/
 *.swp
 *.swo
 
-# Local walkthrough video project (Remotion, recordings, recorder); never shipped
-/demo/
-
-# Tooling and private media intermediates
+# Local tooling and release archives
 /tools/node_modules/
 /media/out/
-/media/walkthrough/node_modules/
-/media/walkthrough/out/

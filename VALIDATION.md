@@ -85,8 +85,7 @@ adjudication. Neither estimate establishes an advantage.
 ### Local verification
 
 All 129 pre-release tests passed on Python 3.9 and the system interpreter. The QEMU
-checks returned the four expected outcomes. The walkthrough, both caption
-files, transcript, embedded text track, offline links and recorded examples
+checks returned the four expected outcomes. Offline links and recorded examples
 were checked. The optional Codex plugin validator was unavailable.
 
 ## Final release checks

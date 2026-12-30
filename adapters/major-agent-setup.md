@@ -227,7 +227,7 @@ codex plugin add kernel-development-skills@kernel-development-skills
 When the plugin has a root `plugin.json`, Codex loads it as the manifest and
 applies the `interface` block from `.codex-plugin/plugin.json` on top. Skills
 load from `skills/`. The CLI has no validate subcommand. Use the Codex
-helper scripts listed in the README instead.
+helper scripts listed in [the validation instructions](../AGENTS.md#validation).
 
 The skill's `agents/openai.yaml` holds Codex UI metadata. Set
 `policy.allow_implicit_invocation: false` in it to allow only explicit

@@ -11,6 +11,16 @@ The experiment exercises the calculation in a kernel module in QEMU.
 Physical clock accuracy, UART timing and the rest of the historical kernel
 remain untested.
 
+## Try the saved results first
+
+Open this repository in your coding agent. Ask it to read
+[`proof.txt`](captures/proof.txt) and [`invalid.txt`](captures/invalid.txt)
+and choose which result belongs in a patch description. No build is needed.
+
+In the first log, every unpatched guest hit `ratio: FAIL` and every patched
+guest passed. In the second, the patched guest shut down before the test
+ran. A clean shutdown alone tells you nothing about the calculation.
+
 ## Run it
 
 Use a trusted x86-64 Linux build host with QEMU, a bootable guest kernel
@@ -48,7 +58,7 @@ The invalid control omits the module in the second guest. Expect
 Find full diagnostics under `.build/pair-*/`. A deterministic example
 doesn't establish the reliability of a fix for an intermittent bug.
 
-## Reproduce the film excerpts
+## Refresh the saved test results
 
 Run `./capture` to rebuild, replace the six transcripts, and check the
 observed values, verdicts and exit codes. Durations and temporary directory

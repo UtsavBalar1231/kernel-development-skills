@@ -83,6 +83,7 @@ pre {
   margin: 1.25rem 0;
 }
 pre code { font: inherit; }
+pre.prompt { white-space: pre-wrap; overflow-wrap: anywhere; }
 li { margin-bottom: .55rem; }
 ol { padding-left: 1.3rem; }
 li::marker { color: var(--red); }
@@ -113,5 +114,3 @@ thead th { border-block: 1px solid var(--ink); }
   h2, h3 { break-after: avoid; }
   figure, pre, table { break-inside: avoid; }
 }
-
-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--paper); }

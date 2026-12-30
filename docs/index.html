@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kernel Field Guide · Field notes</title>
+  <title>Kernel Field Guide · Getting started</title>
   <meta name="description" content="Install three skills for Linux kernel work. Trace a failed probe, review a patch series and test a fix with controlled runs.">
   <link rel="stylesheet" href="guide.css">
 </head>
@@ -12,8 +12,8 @@
 <header>
   <a class="brand" href="index.html">Kernel Field Guide</a>
   <nav aria-label="Main">
-    <a href="index.html" aria-current="page">Field notes</a>
-    <a href="usage.html">Usage</a>
+    <a href="index.html" aria-current="page">Getting started</a>
+    <a href="usage.html">Usage and cost</a>
     <a href="index.html#install">Install</a>
     <a href="https://github.com/UtsavBalar1231/kernel-development-skills">GitHub</a>
   </nav>
@@ -21,17 +21,12 @@
 <main id="main">
   <div class="hero">
     <div>
-      <p class="edition">No. 01 &nbsp; / &nbsp; Kernel development</p>
       <h1>Kernel<br>Field Guide</h1>
-      <p class="lead">Three skills for your coding agent. Trace a driver failure, review a patch series and test whether a fix holds.</p>
     </div>
-    <figure>
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="assets/board-dark.svg">
-        <img src="assets/board.svg" width="960" height="480" alt="A clock divider on a board feeding a UART.">
-      </picture>
-      <figcaption>01 &nbsp; / &nbsp; Trace the signal from the clock to the serial port.</figcaption>
-    </figure>
+    <div>
+      <p class="lead">Start with a kernel question in Claude Code or Codex. Try a pair of test logs first, then bring your own driver, patch or board.</p>
+      <p><a href="#first">Try the example without a kernel build</a></p>
+    </div>
   </div>
   <nav class="index" aria-label="In this guide">
     <a href="#install">01 Install</a>
@@ -45,14 +40,16 @@
   <section id="install">
     <p class="number">01 &nbsp; / &nbsp; Setup</p>
     <div>
-      <h2>Start in your kernel tree</h2>
-      <p>Install once for the agent you use. For Codex, run this in the project where you want the skills available.</p>
-      <pre tabindex="0"><code>npx skills add UtsavBalar1231/kernel-development-skills -s '*' -a codex</code></pre>
-      <details>
-        <summary>Install as a Claude Code plugin</summary>
-        <pre tabindex="0"><code>claude plugin marketplace add UtsavBalar1231/kernel-development-skills
+      <h2>Install the skills</h2>
+      <p>Choose one method. Run the commands in a terminal, then ask your questions in the agent's chat. The first example works in an empty project.</p>
+      <h3>Claude Code</h3>
+      <pre tabindex="0"><code>claude plugin marketplace add UtsavBalar1231/kernel-development-skills
 claude plugin install kernel-development-skills@kernel-development-skills</code></pre>
-      </details>
+      <p>Start a new session in your project. Type <code>/</code> and search for <code>kernel</code>. You can pick a skill or ask a question in plain English.</p>
+      <h3>Codex Desktop or CLI</h3>
+      <p>Run this from the project root with Node.js and <code>npx</code> installed.</p>
+      <pre tabindex="0"><code>npx skills add UtsavBalar1231/kernel-development-skills -a codex -s '*' -y</code></pre>
+      <p>Open that folder in Codex Desktop or start <code>codex</code> there. In a new chat, type <code>$</code> to look for the three skills. This installation applies to the project you chose.</p>
       <details>
         <summary>Install one skill from a local checkout</summary>
         <p>From the guide repository, choose the skill you need. This example installs only the reviewer for Codex.</p>
@@ -64,7 +61,25 @@ claude plugin install kernel-development-skills@kernel-development-skills</code>
         <p>See the <a href="https://github.com/UtsavBalar1231/kernel-development-skills/blob/main/adapters/major-agent-setup.md">agent setup guide</a> for Copilot, Cursor, Gemini CLI, OpenCode and other clients.</p>
         <p>The helpers use Python 3.9 or newer. Use Git for revision checks and a POSIX host for the test runner. Plan builds and guest boots on Linux. On macOS or WSL2, check that your actual toolchain and virtualization support match the test before running it.</p>
       </details>
-      <p>Start a fresh session at the root of a trusted Linux checkout. Ask “Which Kconfig option enables this driver? Show the definition in this tree.” If the skill does not load, check the list of installed skills and name <code>kernel-development-skills</code> in your request.</p>
+      <h3 id="first">Which test result can I cite?</h3>
+      <p>Paste this question into chat. The two results come from a QEMU test of a kernel helper that selects a clock ratio.</p>
+      <pre class="prompt" tabindex="0"><code>I&#x27;m writing the testing notes for a Linux kernel fix. Which result
+can I cite, and what should I rerun? Use only the evidence below.
+
+A: Before the patch, all three runs hit &quot;ratio: FAIL&quot;.
+   After the patch, all three reached the calculation and passed.
+
+B: Before the patch, one run hit &quot;ratio: FAIL&quot;.
+   After the patch, the guest shut down before the test module loaded.</code></pre>
+      <p><strong>What to look for.</strong> A supports the fix for this input. B tells you nothing about the patched calculation. Repeat B with evidence that the module loaded and the test completed.</p>
+      <p>Try a follow-up. “Write two sentences for the patch description. Include the run counts and say what remains untested.” Check that the answer makes no claim about a physical clock or UART.</p>
+      <details>
+        <summary>How do I know the skill ran?</summary>
+        <p>Look for <code>kernel-prove-fix</code> in the session activity if your client shows it. A correct answer alone does not establish which skill ran. You can select the skill explicitly and repeat the question.</p>
+        <p>If the skill is missing, check the project folder, start a fresh session and confirm the installation in your client. For a project install in Codex, look for <code>.agents/skills/kernel-prove-fix/SKILL.md</code>. If two copies appear, check for both a plugin and a manual install.</p>
+      </details>
+      <h3>Bring your own case</h3>
+      <p>Open your trusted kernel checkout. Give <code>kernel-development-skills</code> the first error and the revision, <code>kernel-patch-review</code> the patch range and base, or <code>kernel-prove-fix</code> the baseline and patched logs. Review and fix verification are experimental in v1.</p>
       <p>For an unfamiliar submission, inspect the diff as data. Keep builds and reproducers in an isolated environment without secrets or network access.</p>
     </div>
   </section>
@@ -97,10 +112,11 @@ find /sys/firmware/devicetree/base -name 'sensor@*'</code></pre>
         <source media="(prefers-color-scheme: dark)" srcset="assets/series-dark.svg">
         <img src="assets/series.svg" width="960" height="400" alt="Three revisions with a failure in the middle of the series.">
       </picture>
-      <figcaption>02 &nbsp; / &nbsp; A passing final build can hide a broken intermediate revision.</figcaption>
+      <figcaption>01 &nbsp; / &nbsp; A passing final build can hide a broken intermediate revision.</figcaption>
     </figure>
       <p>Suppose patch two calls a helper introduced in patch three. The final tree builds, but a bisect can stop at patch two. Move the dependency earlier and recheck each intermediate revision.</p>
-      <p>Run the static check from the kernel checkout. Set <code>SKILLS</code> to the absolute path of the directory containing the installed skills.</p>
+      <h3>Check the series locally</h3>
+      <p>For an optional static check, start in the kernel checkout. Set <code>SKILLS</code> to the directory containing the installed skills. For the Codex project install, use <code>SKILLS="$PWD/.agents/skills"</code>.</p>
       <pre tabindex="0"><code>git log --oneline --reverse HEAD~3..HEAD
 python3 "$SKILLS/kernel-patch-review/scripts/check_series.py" HEAD~3..HEAD --brief</code></pre>
       <p>The checker looks for issues such as malformed trailers, Kconfig mistakes and binding mismatches. Confirm suspected build failures separately in a trusted or isolated build. Report each finding with its location, trigger, effect and evidence.</p>
@@ -123,16 +139,10 @@ python3 "$SKILLS/kernel-patch-review/scripts/check_series.py" HEAD~3..HEAD --bri
         <source media="(prefers-color-scheme: dark)" srcset="assets/experiment-dark.svg">
         <img src="assets/experiment.svg" width="960" height="400" alt="For a target of 5/4, choosing 4/3 instead of 1/1 cuts the error from 1/4 to 1/12.">
       </picture>
-      <figcaption>03 &nbsp; / &nbsp; A clock ratio with a smaller error. Test the arithmetic first.</figcaption>
+      <figcaption>02 &nbsp; / &nbsp; A clock ratio with a smaller error. Test the arithmetic first.</figcaption>
     </figure>
-      <figure id="walkthrough">
-        <video controls playsinline preload="none" poster="assets/poster.svg"
-               aria-label="One patch, from failure to proof. English narration and open captions.">
-          <source src="walkthrough.mp4" type="video/mp4">
-          <a href="walkthrough.mp4">Download the captioned walkthrough</a>
-        </video>
-        <figcaption>One patch, from failure to proof &nbsp; / &nbsp; 2 min 50 s</figcaption>
-      </figure>
+      <h3>Try the test runner without a kernel build</h3>
+      <p>For a local check, set <code>SKILLS</code> to the directory containing the installed skills. With the Codex project install above, run <code>SKILLS="$PWD/.agents/skills"</code> at the project root. From a checkout of this guide, use <code>SKILLS="$PWD/plugins/kernel-development-skills/skills"</code> instead.</p>
       <p>Check the test runner with two local shell commands. One fails deliberately. The other prints the completion marker and exits successfully. You can run this example without building a kernel.</p>
       <pre tabindex="0"><code>python3 "$SKILLS/kernel-prove-fix/scripts/prove_fix.py" \
   --before 'echo REACHED; exit 1' \
