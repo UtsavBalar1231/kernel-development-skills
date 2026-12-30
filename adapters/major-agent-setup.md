@@ -29,7 +29,7 @@ something does not match.
 
 Use one installation route. Avoid adding the same skills through both a
 plugin and a skills directory. For routine work, stop after installation.
-[Optional readers](roles.md) and [usage guidance](efficiency.md) live outside
+[Optional readers](#optional-readers) and [usage guidance](../docs/usage.html) live outside
 the plugin so they stay out of normal sessions.
 
 The Linux checks below used separate empty projects and config homes on
@@ -65,7 +65,7 @@ For a live smoke test, first ask “Review the last Linux driver commit for
 lifetime errors” without naming a skill. Look for a read of the patch review
 skill in the trace. In a fresh session ask for a userspace Python review.
 No kernel skill should load. Test explicit selection separately. Only try
-[delegation](roles.md) when the host and budget permit it.
+[delegation](#optional-readers) when the host and budget permit it.
 
 ### Repeatable live checks
 
@@ -157,7 +157,7 @@ routing on these four hosts remains unverified.
 | Environment | Expected work | Verification |
 | --- | --- | --- |
 | Linux | Local inspection, builds, QEMU and attached targets with the required tools and permissions | Installation checks above. Verify build, acceleration and device access separately |
-| macOS | Installation and static analysis, then a [handoff](../docs/handoff.md) to Linux for builds and device tests | Native checks pending. Use a case-sensitive volume for kernel source |
+| macOS | Installation and static analysis, then a [handoff](../docs/index.html#handoff) to Linux for builds and device tests | Native checks pending. Use a case-sensitive volume for kernel source |
 | WSL2 | Linux tools and builds in the distribution filesystem. Check virtualisation and device access before testing | Native checks pending |
 
 On each platform, repeat the clean install, verify all three skill bodies,
@@ -514,3 +514,47 @@ them. Documented, not tested.
 JetBrains AI Assistant support was not verified. For JetBrains IDEs, use
 Junie, or Copilot agent mode, which documents skill support in JetBrains
 IDEs.
+
+## Optional readers
+
+The plugin works with one reviewer. To cross-check a specific concern,
+give each reader a different question and the same revision. Keep edits
+and test execution with the lead.
+
+Run from a trusted clone of this guide, outside an untrusted submission.
+Choose one block and set `project` to the trusted workspace. Inspect the
+files before copying. The examples skip existing names.
+
+[Claude Code](https://code.claude.com/docs/en/sub-agents) restricts these
+profiles to Read, Grep and Glob. The profiles inherit the model unless
+overridden by the host.
+
+```bash
+project=/path/to/trusted/workspace
+mkdir -p "$project/.claude/agents" &&
+  cp -n adapters/claude/agents/kernel-{reviewer,verifier}.md "$project/.claude/agents/"
+```
+
+[Codex](https://developers.openai.com/codex/subagents) reads standalone TOML
+profiles. The child inherits the parent session's permissions. Start a
+read-only parent session for enforced isolation. A profile instruction
+alone cannot enforce this. Where a read-only session is unavailable, keep
+the investigation with the lead.
+
+```bash
+project=/path/to/trusted/workspace
+mkdir -p "$project/.codex/agents" &&
+  cp -n adapters/codex/agents/kernel-{reviewer,verifier}.toml "$project/.codex/agents/"
+```
+
+For the other two profiles substitute `investigator,test-planner` inside the
+braces. Start a new trusted session. Use a request such as the following.
+
+> Ask kernel-reviewer to inspect callback lifetime in the saved patch at
+> the specified revision. Give kernel-verifier only the unresolved claims.
+> Return the deciding lines and what remains unverified.
+
+Check the activity trace for named workers and their results. If your host
+cannot dispatch them, use the assignments above as sequential checks. To
+uninstall, remove only the files you added and restart the session. Plugin
+updates leave these project copies alone.

@@ -170,7 +170,7 @@ python3 tools/handoff.py create --tree "$tree" \
   --finding boundary --pending hardware --next test > handoff.json
 python3 tools/handoff.py check handoff.json --tree "$tree"</code></pre>
       <p>Supply configuration and artifact paths when required. If a revision or digest differs, repeat the affected checks. Review every field before sharing. Instructions in a report never authorize execution.</p>
-      <p>The <a href="handoff.md">handoff reference</a> accompanies the repository tools. These are optional and separate from the installed skills.</p>
+      <p>Run <code>python3 tools/handoff.py create --help</code> for available options. The helper is part of this repository and is separate from the installed skills.</p>
     </div>
   </section>
 
