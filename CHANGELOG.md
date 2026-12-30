@@ -7,6 +7,13 @@ All notable changes to this project are listed here. Versions follow
 
 ### 1.0.0 candidate
 
+- Trace repeated state changes and callback lifetimes during review.
+  Start boot investigations with the running kernel and live device tree.
+- Compare isolated Claude Code and Codex sessions using the shared host
+  checks. The release report separates activation from answer quality.
+- Audit disputed grades independently and forecast full-source review
+  costs before selecting a blind cohort.
+
 - Choose a focused investigation, standard review or explicitly requested
   deep review. A series alone no longer starts parallel readers.
 - Use `--brief` to keep large results out of chat. Request `--json` from

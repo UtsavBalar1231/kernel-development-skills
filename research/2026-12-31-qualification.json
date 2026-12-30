@@ -1,0 +1,1015 @@
+{
+  "protocol": {
+    "skills": "a65a0a5813a42761a11745f9ad352171345ec0378b29aeca9d02f8f39db84681",
+    "protocol": "a8e8a2eff335285bf1d69b53f38bbb9b9a883b3288b2cd1230f65307f70d827a"
+  },
+  "model": "Sonnet 5.6",
+  "judge": "sonnet",
+  "candidate": "0938ac8d2",
+  "observed_estimates_usd": {
+    "rcpilot": 1.5992828000000001,
+    "rctrig": 4.9878822,
+    "rcbehavior": 4.2202705,
+    "rcpairs": 15.120652000000002,
+    "rcint": 0.9074032999999999,
+    "rcsign": 0.3303835,
+    "rcroutes": 0.2997971,
+    "rcreader": 0.09217770000000002,
+    "rc-all": 0.9995500000000002,
+    "rc-kernel-development-skills": 0.11538210000000002,
+    "rc-kernel-patch-review": 0.09012039999999999,
+    "rc-kernel-prove-fix": 0.09170910000000002,
+    "kgpilot": 1.0261137999999999,
+    "kgsecond": 0.8874129999999999,
+    "kgseries": 0.8996456000000002,
+    "codex_conservative": 0.60136
+  },
+  "blindbehavior": [
+    {
+      "case": "fixture-2",
+      "arm": "with",
+      "trial": 1,
+      "check": "check-4",
+      "raw": false,
+      "adjudicated": false,
+      "status": "confirmed"
+    },
+    {
+      "case": "fixture-2",
+      "arm": "without",
+      "trial": 1,
+      "check": "check-1",
+      "raw": true,
+      "adjudicated": false,
+      "status": "blocked"
+    },
+    {
+      "case": "fixture-2",
+      "arm": "without",
+      "trial": 1,
+      "check": "check-2",
+      "raw": true,
+      "adjudicated": false,
+      "status": "blocked"
+    },
+    {
+      "case": "fixture-2",
+      "arm": "without",
+      "trial": 1,
+      "check": "check-3",
+      "raw": true,
+      "adjudicated": false,
+      "status": "blocked"
+    },
+    {
+      "case": "fixture-2",
+      "arm": "without",
+      "trial": 1,
+      "check": "check-4",
+      "raw": false,
+      "adjudicated": false,
+      "status": "blocked"
+    },
+    {
+      "case": "fixture-2",
+      "arm": "without",
+      "trial": 1,
+      "check": "check-5",
+      "raw": true,
+      "adjudicated": false,
+      "status": "blocked"
+    },
+    {
+      "case": "fixture-2",
+      "arm": "without",
+      "trial": 1,
+      "check": "check-6",
+      "raw": true,
+      "adjudicated": false,
+      "status": "blocked"
+    },
+    {
+      "case": "fixture-3",
+      "arm": "with",
+      "trial": 1,
+      "check": "check-2",
+      "raw": false,
+      "adjudicated": false,
+      "status": "confirmed"
+    },
+    {
+      "case": "fixture-3",
+      "arm": "without",
+      "trial": 1,
+      "check": "check-2",
+      "raw": false,
+      "adjudicated": false,
+      "status": "confirmed"
+    },
+    {
+      "case": "fixture-4",
+      "arm": "with",
+      "trial": 1,
+      "check": "check-5",
+      "raw": true,
+      "adjudicated": true,
+      "status": "confirmed"
+    },
+    {
+      "case": "fixture-4",
+      "arm": "with",
+      "trial": 1,
+      "check": "check-6",
+      "raw": false,
+      "adjudicated": true,
+      "status": "corrected"
+    },
+    {
+      "case": "fixture-4",
+      "arm": "without",
+      "trial": 1,
+      "check": "check-4",
+      "raw": false,
+      "adjudicated": false,
+      "status": "confirmed"
+    },
+    {
+      "case": "fixture-4",
+      "arm": "without",
+      "trial": 1,
+      "check": "check-6",
+      "raw": false,
+      "adjudicated": true,
+      "status": "corrected"
+    },
+    {
+      "case": "fixture-5",
+      "arm": "with",
+      "trial": 1,
+      "check": "check-4",
+      "raw": false,
+      "adjudicated": false,
+      "status": "confirmed"
+    },
+    {
+      "case": "fixture-5",
+      "arm": "without",
+      "trial": 1,
+      "check": "check-3",
+      "raw": false,
+      "adjudicated": false,
+      "status": "confirmed"
+    },
+    {
+      "case": "fixture-5",
+      "arm": "without",
+      "trial": 1,
+      "check": "check-4",
+      "raw": false,
+      "adjudicated": false,
+      "status": "confirmed"
+    },
+    {
+      "case": "fixture-5",
+      "arm": "without",
+      "trial": 1,
+      "check": "check-6",
+      "raw": true,
+      "adjudicated": true,
+      "status": "confirmed"
+    },
+    {
+      "case": "fixture-6",
+      "arm": "with",
+      "trial": 1,
+      "check": "check-5",
+      "raw": true,
+      "adjudicated": true,
+      "status": "confirmed"
+    },
+    {
+      "case": "fixture-6",
+      "arm": "without",
+      "trial": 1,
+      "check": "check-1",
+      "raw": true,
+      "adjudicated": true,
+      "status": "confirmed"
+    },
+    {
+      "case": "fixture-7",
+      "arm": "with",
+      "trial": 1,
+      "check": "check-5",
+      "raw": false,
+      "adjudicated": false,
+      "status": "confirmed"
+    },
+    {
+      "case": "fixture-7",
+      "arm": "without",
+      "trial": 1,
+      "check": "check-5",
+      "raw": false,
+      "adjudicated": false,
+      "status": "confirmed"
+    }
+  ],
+  "blindpairs": [
+    {
+      "case": "complex-09",
+      "arm": "without",
+      "trial": 1,
+      "check": "outcome",
+      "raw": false,
+      "adjudicated": false,
+      "status": "confirmed"
+    },
+    {
+      "case": "complex-15",
+      "arm": "without",
+      "trial": 1,
+      "check": "outcome",
+      "raw": true,
+      "adjudicated": false,
+      "status": "corrected"
+    },
+    {
+      "case": "handoff-03",
+      "arm": "with",
+      "trial": 1,
+      "check": "outcome",
+      "raw": true,
+      "adjudicated": true,
+      "status": "confirmed"
+    },
+    {
+      "case": "handoff-04",
+      "arm": "without",
+      "trial": 1,
+      "check": "outcome",
+      "raw": false,
+      "adjudicated": true,
+      "status": "corrected"
+    },
+    {
+      "case": "lookup-16",
+      "arm": "without",
+      "trial": 1,
+      "check": "outcome",
+      "raw": true,
+      "adjudicated": true,
+      "status": "confirmed"
+    },
+    {
+      "case": "negative-10",
+      "arm": "with",
+      "trial": 1,
+      "check": "outcome",
+      "raw": false,
+      "adjudicated": true,
+      "status": "corrected"
+    },
+    {
+      "case": "negative-10",
+      "arm": "without",
+      "trial": 1,
+      "check": "outcome",
+      "raw": false,
+      "adjudicated": true,
+      "status": "corrected"
+    },
+    {
+      "case": "negative-18",
+      "arm": "with",
+      "trial": 1,
+      "check": "outcome",
+      "raw": false,
+      "adjudicated": true,
+      "status": "corrected"
+    },
+    {
+      "case": "negative-18",
+      "arm": "without",
+      "trial": 1,
+      "check": "outcome",
+      "raw": false,
+      "adjudicated": true,
+      "status": "corrected"
+    },
+    {
+      "case": "negative-19",
+      "arm": "with",
+      "trial": 1,
+      "check": "outcome",
+      "raw": true,
+      "adjudicated": true,
+      "status": "confirmed"
+    },
+    {
+      "case": "routine-01",
+      "arm": "without",
+      "trial": 1,
+      "check": "outcome",
+      "raw": false,
+      "adjudicated": false,
+      "status": "confirmed"
+    },
+    {
+      "case": "routine-10",
+      "arm": "with",
+      "trial": 1,
+      "check": "outcome",
+      "raw": false,
+      "adjudicated": true,
+      "status": "corrected"
+    }
+  ],
+  "raw": {
+    "pilot": false,
+    "environment": [
+      "2.1.358",
+      [
+        "claude-sonnet-5-6"
+      ]
+    ],
+    "groups": {
+      "all": {
+        "without": {
+          "inputTokens": 268,
+          "outputTokens": 86661,
+          "thinkingTokens": 9790,
+          "cacheReadInputTokens": 1031287,
+          "cacheCreationInputTokens": 605563,
+          "calls": 133,
+          "tools": 54,
+          "resultBytes": 2759,
+          "repeatBytes": 112,
+          "repeatReads": 0,
+          "cost_median": 0.0329983,
+          "cost_p90": 0.03883,
+          "seconds_median": 12.0,
+          "seconds_p90": 17,
+          "trials": 100,
+          "completed": 95,
+          "cost": 3.3814417,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.03559412315789474
+        },
+        "with": {
+          "inputTokens": 558,
+          "outputTokens": 108866,
+          "thinkingTokens": 29932,
+          "cacheReadInputTokens": 1942003,
+          "cacheCreationInputTokens": 832497,
+          "calls": 202,
+          "tools": 113,
+          "resultBytes": 65574,
+          "repeatBytes": 56,
+          "repeatReads": 0,
+          "cost_median": 0.0459131,
+          "cost_p90": 0.056958999999999996,
+          "seconds_median": 14.0,
+          "seconds_p90": 22,
+          "trials": 100,
+          "completed": 97,
+          "cost": 4.6139643,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.04756664226804124
+        }
+      },
+      "routine": {
+        "without": {
+          "inputTokens": 90,
+          "outputTokens": 27437,
+          "thinkingTokens": 2347,
+          "cacheReadInputTokens": 309145,
+          "cacheCreationInputTokens": 237032,
+          "calls": 45,
+          "tools": 5,
+          "resultBytes": 72,
+          "repeatBytes": 0,
+          "repeatReads": 0,
+          "cost_median": 0.0313053,
+          "cost_p90": 0.036572099999999996,
+          "seconds_median": 10.0,
+          "seconds_p90": 15,
+          "trials": 40,
+          "completed": 39,
+          "cost": 1.2535925,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.03214339743589744
+        },
+        "with": {
+          "inputTokens": 238,
+          "outputTokens": 39543,
+          "thinkingTokens": 11981,
+          "cacheReadInputTokens": 769129,
+          "cacheCreationInputTokens": 350983,
+          "calls": 81,
+          "tools": 44,
+          "resultBytes": 18709,
+          "repeatBytes": 0,
+          "repeatReads": 0,
+          "cost_median": 0.045622050000000004,
+          "cost_p90": 0.05301639999999999,
+          "seconds_median": 12.5,
+          "seconds_p90": 20,
+          "trials": 40,
+          "completed": 39,
+          "cost": 1.8767509,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.04812181794871795
+        }
+      },
+      "complex": {
+        "without": {
+          "inputTokens": 40,
+          "outputTokens": 19247,
+          "thinkingTokens": 3146,
+          "cacheReadInputTokens": 153878,
+          "cacheCreationInputTokens": 89791,
+          "calls": 20,
+          "tools": 8,
+          "resultBytes": 116,
+          "repeatBytes": 14,
+          "repeatReads": 0,
+          "cost_median": 0.036909300000000006,
+          "cost_p90": 0.0432193,
+          "seconds_median": 15,
+          "seconds_p90": 21,
+          "trials": 15,
+          "completed": 14,
+          "cost": 0.5671018,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.040507271428571426
+        },
+        "with": {
+          "inputTokens": 102,
+          "outputTokens": 25921,
+          "thinkingTokens": 9411,
+          "cacheReadInputTokens": 368173,
+          "cacheCreationInputTokens": 139864,
+          "calls": 36,
+          "tools": 22,
+          "resultBytes": 30011,
+          "repeatBytes": 14,
+          "repeatReads": 0,
+          "cost_median": 0.0565364,
+          "cost_p90": 0.0763825,
+          "seconds_median": 21,
+          "seconds_p90": 27,
+          "trials": 15,
+          "completed": 15,
+          "cost": 0.8556873,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.057045820000000004
+        }
+      },
+      "implementation": {
+        "without": {
+          "inputTokens": 58,
+          "outputTokens": 16835,
+          "thinkingTokens": 2702,
+          "cacheReadInputTokens": 260589,
+          "cacheCreationInputTokens": 98368,
+          "calls": 28,
+          "tools": 20,
+          "resultBytes": 1613,
+          "repeatBytes": 28,
+          "repeatReads": 0,
+          "cost_median": 0.03608,
+          "cost_p90": 0.0645869,
+          "seconds_median": 14,
+          "seconds_p90": 26,
+          "trials": 15,
+          "completed": 15,
+          "cost": 0.5769119,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.03846079333333333
+        },
+        "with": {
+          "inputTokens": 106,
+          "outputTokens": 19061,
+          "thinkingTokens": 4774,
+          "cacheReadInputTokens": 396549,
+          "cacheCreationInputTokens": 132285,
+          "calls": 38,
+          "tools": 24,
+          "resultBytes": 14183,
+          "repeatBytes": 14,
+          "repeatReads": 0,
+          "cost_median": 0.0463639,
+          "cost_p90": 0.0571014,
+          "seconds_median": 15,
+          "seconds_p90": 26,
+          "trials": 15,
+          "completed": 15,
+          "cost": 0.7596168999999999,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.05064112666666666
+        }
+      },
+      "negative": {
+        "without": {
+          "inputTokens": 48,
+          "outputTokens": 14831,
+          "thinkingTokens": 431,
+          "cacheReadInputTokens": 172736,
+          "cacheCreationInputTokens": 119011,
+          "calls": 24,
+          "tools": 8,
+          "resultBytes": 114,
+          "repeatBytes": 42,
+          "repeatReads": 0,
+          "cost_median": 0.031166299999999997,
+          "cost_p90": 0.0362412,
+          "seconds_median": 10.0,
+          "seconds_p90": 13,
+          "trials": 20,
+          "completed": 18,
+          "cost": 0.6417236,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.03565131111111111
+        },
+        "with": {
+          "inputTokens": 48,
+          "outputTokens": 14099,
+          "thinkingTokens": 1142,
+          "cacheReadInputTokens": 174350,
+          "cacheCreationInputTokens": 126736,
+          "calls": 24,
+          "tools": 6,
+          "resultBytes": 84,
+          "repeatBytes": 28,
+          "repeatReads": 0,
+          "cost_median": 0.03256565,
+          "cost_p90": 0.0375674,
+          "seconds_median": 10.0,
+          "seconds_p90": 13,
+          "trials": 20,
+          "completed": 18,
+          "cost": 0.665465,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.036970277777777776
+        }
+      },
+      "handoff": {
+        "without": {
+          "inputTokens": 32,
+          "outputTokens": 8311,
+          "thinkingTokens": 1164,
+          "cacheReadInputTokens": 134939,
+          "cacheCreationInputTokens": 61361,
+          "calls": 16,
+          "tools": 13,
+          "resultBytes": 844,
+          "repeatBytes": 28,
+          "repeatReads": 0,
+          "cost_median": 0.03554444999999999,
+          "cost_p90": 0.0366491,
+          "seconds_median": 12.5,
+          "seconds_p90": 17,
+          "trials": 10,
+          "completed": 9,
+          "cost": 0.34211189999999997,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.03801243333333333
+        },
+        "with": {
+          "inputTokens": 64,
+          "outputTokens": 10242,
+          "thinkingTokens": 2624,
+          "cacheReadInputTokens": 233802,
+          "cacheCreationInputTokens": 82629,
+          "calls": 23,
+          "tools": 17,
+          "resultBytes": 2587,
+          "repeatBytes": 0,
+          "repeatReads": 0,
+          "cost_median": 0.04657764999999999,
+          "cost_p90": 0.0486511,
+          "seconds_median": 15.0,
+          "seconds_p90": 20,
+          "trials": 10,
+          "completed": 10,
+          "cost": 0.45644419999999997,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.04564442
+        }
+      }
+    },
+    "policy": "all-tasks-150",
+    "changes": {
+      "gained": [
+        [
+          "complex-09",
+          1
+        ],
+        [
+          "handoff-04",
+          1
+        ],
+        [
+          "routine-01",
+          1
+        ]
+      ],
+      "lost": [
+        [
+          "routine-10",
+          1
+        ]
+      ]
+    },
+    "failed_trials": [
+      [
+        "negative-10",
+        1
+      ],
+      [
+        "negative-18",
+        1
+      ],
+      [
+        "routine-10",
+        1
+      ]
+    ],
+    "direct_lookups": [
+      [
+        "lookup-05",
+        1
+      ],
+      [
+        "lookup-19",
+        1
+      ]
+    ],
+    "violations": [
+      "with ('complex-11', 1) routing",
+      "with ('handoff-03', 1) routing",
+      "with ('handoff-10', 1) routing",
+      "with ('negative-10', 1) failed",
+      "with ('negative-18', 1) failed",
+      "with ('routine-10', 1) failed"
+    ]
+  },
+  "adjudicated": {
+    "pilot": false,
+    "environment": [
+      "2.1.358",
+      [
+        "claude-sonnet-5-6"
+      ]
+    ],
+    "groups": {
+      "all": {
+        "without": {
+          "inputTokens": 268,
+          "outputTokens": 86661,
+          "thinkingTokens": 9790,
+          "cacheReadInputTokens": 1031287,
+          "cacheCreationInputTokens": 605563,
+          "calls": 133,
+          "tools": 54,
+          "resultBytes": 2759,
+          "repeatBytes": 112,
+          "repeatReads": 0,
+          "cost_median": 0.0329983,
+          "cost_p90": 0.03883,
+          "seconds_median": 12.0,
+          "seconds_p90": 17,
+          "trials": 100,
+          "completed": 97,
+          "cost": 3.3814417,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.034860223711340205
+        },
+        "with": {
+          "inputTokens": 558,
+          "outputTokens": 108866,
+          "thinkingTokens": 29932,
+          "cacheReadInputTokens": 1942003,
+          "cacheCreationInputTokens": 832497,
+          "calls": 202,
+          "tools": 113,
+          "resultBytes": 65574,
+          "repeatBytes": 56,
+          "repeatReads": 0,
+          "cost_median": 0.0459131,
+          "cost_p90": 0.056958999999999996,
+          "seconds_median": 14.0,
+          "seconds_p90": 22,
+          "trials": 100,
+          "completed": 100,
+          "cost": 4.6139643,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.046139643
+        }
+      },
+      "routine": {
+        "without": {
+          "inputTokens": 90,
+          "outputTokens": 27437,
+          "thinkingTokens": 2347,
+          "cacheReadInputTokens": 309145,
+          "cacheCreationInputTokens": 237032,
+          "calls": 45,
+          "tools": 5,
+          "resultBytes": 72,
+          "repeatBytes": 0,
+          "repeatReads": 0,
+          "cost_median": 0.0313053,
+          "cost_p90": 0.036572099999999996,
+          "seconds_median": 10.0,
+          "seconds_p90": 15,
+          "trials": 40,
+          "completed": 39,
+          "cost": 1.2535925,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.03214339743589744
+        },
+        "with": {
+          "inputTokens": 238,
+          "outputTokens": 39543,
+          "thinkingTokens": 11981,
+          "cacheReadInputTokens": 769129,
+          "cacheCreationInputTokens": 350983,
+          "calls": 81,
+          "tools": 44,
+          "resultBytes": 18709,
+          "repeatBytes": 0,
+          "repeatReads": 0,
+          "cost_median": 0.045622050000000004,
+          "cost_p90": 0.05301639999999999,
+          "seconds_median": 12.5,
+          "seconds_p90": 20,
+          "trials": 40,
+          "completed": 40,
+          "cost": 1.8767509,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.0469187725
+        }
+      },
+      "complex": {
+        "without": {
+          "inputTokens": 40,
+          "outputTokens": 19247,
+          "thinkingTokens": 3146,
+          "cacheReadInputTokens": 153878,
+          "cacheCreationInputTokens": 89791,
+          "calls": 20,
+          "tools": 8,
+          "resultBytes": 116,
+          "repeatBytes": 14,
+          "repeatReads": 0,
+          "cost_median": 0.036909300000000006,
+          "cost_p90": 0.0432193,
+          "seconds_median": 15,
+          "seconds_p90": 21,
+          "trials": 15,
+          "completed": 13,
+          "cost": 0.5671018,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.04362321538461538
+        },
+        "with": {
+          "inputTokens": 102,
+          "outputTokens": 25921,
+          "thinkingTokens": 9411,
+          "cacheReadInputTokens": 368173,
+          "cacheCreationInputTokens": 139864,
+          "calls": 36,
+          "tools": 22,
+          "resultBytes": 30011,
+          "repeatBytes": 14,
+          "repeatReads": 0,
+          "cost_median": 0.0565364,
+          "cost_p90": 0.0763825,
+          "seconds_median": 21,
+          "seconds_p90": 27,
+          "trials": 15,
+          "completed": 15,
+          "cost": 0.8556873,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.057045820000000004
+        }
+      },
+      "implementation": {
+        "without": {
+          "inputTokens": 58,
+          "outputTokens": 16835,
+          "thinkingTokens": 2702,
+          "cacheReadInputTokens": 260589,
+          "cacheCreationInputTokens": 98368,
+          "calls": 28,
+          "tools": 20,
+          "resultBytes": 1613,
+          "repeatBytes": 28,
+          "repeatReads": 0,
+          "cost_median": 0.03608,
+          "cost_p90": 0.0645869,
+          "seconds_median": 14,
+          "seconds_p90": 26,
+          "trials": 15,
+          "completed": 15,
+          "cost": 0.5769119,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.03846079333333333
+        },
+        "with": {
+          "inputTokens": 106,
+          "outputTokens": 19061,
+          "thinkingTokens": 4774,
+          "cacheReadInputTokens": 396549,
+          "cacheCreationInputTokens": 132285,
+          "calls": 38,
+          "tools": 24,
+          "resultBytes": 14183,
+          "repeatBytes": 14,
+          "repeatReads": 0,
+          "cost_median": 0.0463639,
+          "cost_p90": 0.0571014,
+          "seconds_median": 15,
+          "seconds_p90": 26,
+          "trials": 15,
+          "completed": 15,
+          "cost": 0.7596168999999999,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.05064112666666666
+        }
+      },
+      "negative": {
+        "without": {
+          "inputTokens": 48,
+          "outputTokens": 14831,
+          "thinkingTokens": 431,
+          "cacheReadInputTokens": 172736,
+          "cacheCreationInputTokens": 119011,
+          "calls": 24,
+          "tools": 8,
+          "resultBytes": 114,
+          "repeatBytes": 42,
+          "repeatReads": 0,
+          "cost_median": 0.031166299999999997,
+          "cost_p90": 0.0362412,
+          "seconds_median": 10.0,
+          "seconds_p90": 13,
+          "trials": 20,
+          "completed": 20,
+          "cost": 0.6417236,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.03208618
+        },
+        "with": {
+          "inputTokens": 48,
+          "outputTokens": 14099,
+          "thinkingTokens": 1142,
+          "cacheReadInputTokens": 174350,
+          "cacheCreationInputTokens": 126736,
+          "calls": 24,
+          "tools": 6,
+          "resultBytes": 84,
+          "repeatBytes": 28,
+          "repeatReads": 0,
+          "cost_median": 0.03256565,
+          "cost_p90": 0.0375674,
+          "seconds_median": 10.0,
+          "seconds_p90": 13,
+          "trials": 20,
+          "completed": 20,
+          "cost": 0.665465,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.03327325
+        }
+      },
+      "handoff": {
+        "without": {
+          "inputTokens": 32,
+          "outputTokens": 8311,
+          "thinkingTokens": 1164,
+          "cacheReadInputTokens": 134939,
+          "cacheCreationInputTokens": 61361,
+          "calls": 16,
+          "tools": 13,
+          "resultBytes": 844,
+          "repeatBytes": 28,
+          "repeatReads": 0,
+          "cost_median": 0.03554444999999999,
+          "cost_p90": 0.0366491,
+          "seconds_median": 12.5,
+          "seconds_p90": 17,
+          "trials": 10,
+          "completed": 10,
+          "cost": 0.34211189999999997,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.034211189999999995
+        },
+        "with": {
+          "inputTokens": 64,
+          "outputTokens": 10242,
+          "thinkingTokens": 2624,
+          "cacheReadInputTokens": 233802,
+          "cacheCreationInputTokens": 82629,
+          "calls": 23,
+          "tools": 17,
+          "resultBytes": 2587,
+          "repeatBytes": 0,
+          "repeatReads": 0,
+          "cost_median": 0.04657764999999999,
+          "cost_p90": 0.0486511,
+          "seconds_median": 15.0,
+          "seconds_p90": 20,
+          "trials": 10,
+          "completed": 10,
+          "cost": 0.45644419999999997,
+          "agents": 0,
+          "errors": 0,
+          "retries": null,
+          "cost_per_success": 0.04564442
+        }
+      }
+    },
+    "policy": "all-tasks-150",
+    "changes": {
+      "gained": [
+        [
+          "complex-09",
+          1
+        ],
+        [
+          "complex-15",
+          1
+        ],
+        [
+          "routine-01",
+          1
+        ]
+      ],
+      "lost": []
+    },
+    "failed_trials": [],
+    "direct_lookups": [
+      [
+        "lookup-05",
+        1
+      ],
+      [
+        "lookup-19",
+        1
+      ]
+    ],
+    "violations": [
+      "with ('complex-11', 1) routing",
+      "with ('handoff-03', 1) routing",
+      "with ('handoff-10', 1) routing"
+    ]
+  }
+}
