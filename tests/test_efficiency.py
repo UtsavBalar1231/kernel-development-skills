@@ -126,6 +126,46 @@ class EfficiencyTests(unittest.TestCase):
         rows[-1]["cost"] = 52
         self.assertIn("total_cost", E["compare"](rows, "plugin", release=True)["violations"])
 
+    def test_skill_requires_successful_tool_result(self):
+        skill = "kernel-development-skills"
+        call = dict(type="tool_use", name="Skill", id="s", input={"skill": "plugin:" + skill})
+        assistant = dict(type="assistant", message=dict(id="a", content=[call]))
+        final = dict(type="result", modelUsage={"model": {"outputTokens": 5}})
+        result = dict(type="tool_result", tool_use_id="s", content="response")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "trace"
+            for reply in (result, dict(result, is_error=True), dict(result, tool_use_id="other"), None):
+                with self.subTest(reply=reply):
+                    events = [assistant, dict(type="user", message=dict(content=[reply])), final]
+                    path.write_text("".join(json.dumps(e) + "\n" for e in events))
+                    metrics = E["trace_metrics"](path)
+                    self.assertEqual(metrics["skills"], [skill])
+                    self.assertEqual(metrics["trace_error"], reply != result)
+
+    def test_trace_matches_report_and_is_unique_across_copies(self):
+        with tempfile.TemporaryDirectory() as folder:
+            a, b = Path(folder) / "a", Path(folder) / "b"
+            events = [dict(type="assistant", message=dict(id="a", content=[])),
+                      dict(type="result", session_id="same", total_cost_usd=.1, result="answer",
+                           modelUsage={"model": {"outputTokens": 5}})]
+            for path in (a, b):
+                path.write_text("".join(json.dumps(e) + "\n" for e in events))
+            run = dict(tracePath=str(a), error=None, durationSeconds=1, score=1,
+                       costUsd=.3, judgeCostUsd=.2, graders=[dict(scored=True, evidence="answer")])
+            case = E["bank"]()["lookup-01"]
+            arms = {"with": [run]}
+            report = dict(claudeVersion="test", cases=[dict(name=case["id"], promptMarkdown=case["prompt"],
+                          graders=[dict(graderMarkdown=E["criterion"](case))], arms=arms)])
+            self.assertTrue(next(E["import_claude"](report, "plugin"))["success"])
+            for field, value, reason in (("costUsd", .25, "cost differs"),
+                                         ("graders", [dict(scored=True, evidence="other")], "answer differs")):
+                arms["with"] = [dict(run, **{field: value})]
+                with self.assertRaisesRegex(ValueError, reason):
+                    list(E["import_claude"](report, "plugin"))
+            arms.update({"with": [run], "without": [dict(run, tracePath=str(b))]})
+            with self.assertRaisesRegex(ValueError, "reused trial session"):
+                list(E["import_claude"](report, "plugin"))
+
     def test_trace_cumulative_and_import(self):
         part = dict(type="tool_use", name="Read", id="read", input={"file_path": "test"})
         item = dict(type="tool_result", content="text")
@@ -169,6 +209,9 @@ class EfficiencyTests(unittest.TestCase):
             if row["kind"] == "series":
                 row["commits"] = [f"{i + 200:040x}", row["head"]]
         self.assertEqual(set(B["jobs"](rows, [])[0]), {"id", "base", "head"})
+        for oid in ("31f3ff6fd194", "7656cd217761", "bf31689c9d64", "6da070dc0911", "30ba1f0636ea"):
+            with self.assertRaisesRegex(ValueError, "previously exposed"):
+                B["jobs"]([dict(rows[0], head=oid.ljust(40, "0"))] + rows[1:], [])
         original = json.loads((ROOT / "review/cases.json").read_text())
         for split in ("dev", "held"):
             old = next(r for r in original if r["split"] == split and r["bugs"])

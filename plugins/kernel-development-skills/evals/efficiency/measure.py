@@ -58,11 +58,11 @@ graders:
 """, encoding="utf8")
 
 
-def trace_metrics(path):
+def trace_metrics(path, *, run=None, sessions=None):
     """Only read traces from trusted, locally produced evaluation reports."""
     seen, reads, requests, tools = set(), set(), set(), set()
     stats = Counter()
-    skills = set()
+    skills, pending_skills = set(), set()
     final = None
     with path.open(encoding="utf8") as stream:
         for line in stream:
@@ -84,6 +84,7 @@ def trace_metrics(path):
                         skill = args["skill"].split(":")[-1]
                         if skill in SKILLS.values():
                             skills.add(skill)
+                            pending_skills.add(part["id"])
                     if part["name"] in ("Agent", "Task"):
                         stats["agents"] += 1
                     if part["name"] == "Read":
@@ -91,6 +92,8 @@ def trace_metrics(path):
                         stats["repeatReads"] += int(query in reads)
                         reads.add(query)
                 if part.get("type") == "tool_result":
+                    if event.get("type") == "user" and not part.get("is_error"):
+                        pending_skills.discard(part.get("tool_use_id"))
                     raw = part["content"]
                     buf = (raw if isinstance(raw, str) else json.dumps(raw, sort_keys=True)).encode()
                     digest = hashlib.sha256(buf).digest()
@@ -100,11 +103,27 @@ def trace_metrics(path):
                     seen.add(digest)
     if not final or not final.get("modelUsage") or not requests:
         raise ValueError("incomplete usage trace")
+    # Renaming a trace or copying it to a second path must not create a trial.
+    session = final.get("session_id")
+    if session and sessions is not None:
+        if session in sessions:
+            raise ValueError("reused trial session")
+        sessions.add(session)
+    if run is not None:
+        if "total_cost_usd" in final and not math.isclose(
+                final["total_cost_usd"], run["costUsd"] - run["judgeCostUsd"], abs_tol=1e-10):
+            raise ValueError("trial cost differs from trace")
+        for grader in run["graders"]:
+            if (grader.get("scored") and grader.get("evidence") is not None and
+                    "result" in final and grader["evidence"] != final["result"]):
+                raise ValueError("graded answer differs from trace")
     models = final["modelUsage"]
     stats["calls"], stats["tools"] = len(requests), len(tools)
     stats["agents"] = max(stats["agents"], final.get("subagent_stats", {}).get("spawned", 0))
     metrics = {k: total(models.values(), k) for k in USAGE[:5]}
-    metrics["trace_error"] = bool(final.get("is_error") or final.get("subtype", "success") != "success")
+    # Retain attempts for routing audits, but never credit an unconfirmed load.
+    metrics["trace_error"] = bool(pending_skills or final.get("is_error") or
+                                  final.get("subtype", "success") != "success")
     return dict(metrics, **{k: stats[k] for k in USAGE[5:]}, agents=stats["agents"],
                 skills=sorted(skills), models=sorted(models))
 
@@ -113,7 +132,7 @@ def import_claude(report, label):
     if report.get("partial"):
         raise ValueError("partial evaluation report")
     cases = bank()
-    traces = set()
+    traces, sessions = set(), set()
     for case in report["cases"]:
         original = cases[case["name"]]
         if (case["promptMarkdown"].strip() != original["prompt"] or
@@ -127,7 +146,7 @@ def import_claude(report, label):
                 if trace in traces:
                     raise ValueError("reused trial trace")
                 traces.add(trace)
-                metrics = trace_metrics(trace)
+                metrics = trace_metrics(trace, run=run, sessions=sessions)
                 failed = bool(metrics.pop("trace_error") or run["error"] or
                               run.get("skippedPaidGraders") or not any(g.get("scored") for g in run["graders"]))
                 yield dict(metrics, id=case["name"], trial=i, host=report["claudeVersion"],

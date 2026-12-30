@@ -28,7 +28,9 @@ def freeze(plugin):
 def historical():
     """Exclude every exposed case and its fix without consulting any labels."""
     original = json.loads(Path(__file__).with_name("cases.json").read_text())
-    return {r["commit"] for r in original} | {b["fixed_by"] for r in original for b in r["bugs"]}
+    # Three public hwmon patches and two subsequent fixes from the December smoke test.
+    smoke = {"31f3ff6fd194", "7656cd217761", "bf31689c9d64", "6da070dc0911", "30ba1f0636ea"}
+    return smoke | {r["commit"] for r in original} | {b["fixed_by"] for r in original for b in r["bugs"]}
 
 
 def jobs(rows, exclude):

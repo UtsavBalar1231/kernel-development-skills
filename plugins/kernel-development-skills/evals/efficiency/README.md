@@ -58,6 +58,10 @@ model lists across trials invalidate the comparison. Report `inputTokens`, `outp
 Never sum overlapping categories. The Claude adapter uses the final
 cumulative model totals, distinct assistant message IDs, tool invocation IDs,
 identical tool results in bytes and repeated Read arguments within a trial.
+A plugin skill call must return a successful tool result. Failed or missing
+results count as execution failures and retain their cost. When the trace
+provides these fields, the importer rejects duplicate session IDs, different
+model costs and graded answers that differ from the final response.
 
 ## Release checks
 

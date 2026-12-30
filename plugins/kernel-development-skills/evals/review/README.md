@@ -58,8 +58,9 @@ as full lowercase 40-character commit IDs and a `kind` of `bug` (60),
 `comparison` (25) or `series` (15). For defects include a nonempty `bugs`
 array with independent evidence and fixing revisions. A series also needs a
 `commits` list with every reviewed commit, oldest first, including the head.
-The helper excludes the original 28 revisions and their fixes automatically,
-including within declared series. Verify ancestry,
+The helper automatically excludes the original 28 revisions, three additional
+hwmon patches from the December diagnostic and their known fixes, including
+within declared series. Verify ancestry,
 all intermediate commits, disjointness and subsystem diversity separately.
 
 Run `python3 blind.py seal PRIVATE` and record the digest separately. Give
