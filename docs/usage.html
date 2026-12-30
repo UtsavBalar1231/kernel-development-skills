@@ -60,6 +60,9 @@
         </tbody>
       </table>
       <p>The model answered all 20 short lookup questions correctly without invoking a skill. It also skipped 18 other expected activations. One run per question cannot establish a quality gain. These are text tasks, so the figures tell us little about the cost of reviewing a large patch series or debugging hardware.</p>
+      <h3>What to keep out of the conversation</h3>
+      <p>In the divider experiment, six QEMU boot logs totaled 51,960 tokens. The proof tool returned a 95-token verdict with <code>--brief</code>. An unchanged broken module, a test that already passed and a missing module all produced different verdicts. Inspect the specific run behind a surprising result. Keep the full logs available locally.</p>
+      <p>These are tool output sizes. Model usage also includes the conversation, tool calls and the answer.</p>
       <h2>What the earlier reviews cost</h2>
       <p>In one historical run, the multi-reader procedure found three more known bugs than the baseline and cost about five times as much per patch. That tradeoff informed the move to a single reviewer by default.</p>
       <table>

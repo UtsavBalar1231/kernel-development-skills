@@ -2,6 +2,10 @@
 
 30 December 2026 · Local validation on Linux · Publication on hold
 
+The [follow-up experiments](research/2026-12-followup.md) checked all twelve
+graded differences, tested two smaller variants and verified bounded output
+on twelve QEMU boots. Both experimental variants remain outside the plugin.
+
 ## What the measurements support
 
 The three names and descriptions take 226 o200k_base tokens together, down
@@ -30,7 +34,7 @@ unsuccessful attempts and excluding grader fees. The whole experiment
 including grading was $7.79 at list prices. Subscription usage varies.
 
 Median cost for lookup and routine work rose 4.7%, under the 15% limit.
-The 90th percentile rose 23.2%, under the 30% limit. No subagents ran.
+The 90th percentile rose 23.1%, under the 30% limit. No subagents ran.
 A skipped skill can reduce apparent overhead. The 38 missed activations
 include all 20 lookup questions, which passed, seven routine diagnoses,
 six implementation tasks, four handoffs and one complex case. Keep this
@@ -48,7 +52,7 @@ changing any criterion. Neither a cost saving nor a quality gain is established.
 - The QEMU experiment reproduced the wrong fraction in three runs and
   returned the correct fraction in all three patched runs. Removing the
   test module produced INVALID. Physical UART timing remains unmeasured.
-- Both Python 3.9 and 3.14 passed 109 tests. Ruff, plugin and marketplace
+- Both Python 3.9 and 3.14 passed 111 tests. Ruff, plugin and marketplace
   validation, the eight version fields, Codex skill checks, GitHub dry run,
   three-skill discovery and isolated package validation passed. The optional
   Codex plugin validator was absent. Native installs are described in the
