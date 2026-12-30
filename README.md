@@ -18,6 +18,11 @@ development. Install the whole plugin or choose a single skill.
 | “Review the last three patches. Could an intermediate commit break the build?” | `kernel-patch-review` |
 | “Test the fix in QEMU. Reject boots that never reached the failing path.” | `kernel-prove-fix` |
 
+For a test plan or release decision, name the skill in your request.
+For example, “Use kernel-prove-fix to check whether these warm resets
+establish a cold-boot fix.” Check that your host loaded the skill.
+Short questions sometimes get answered directly.
+
 Start with [installation](#install) or open [the offline guide](docs/index.html)
 in a browser from a local clone. The site needs no build or server.
 

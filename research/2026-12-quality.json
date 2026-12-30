@@ -1,0 +1,744 @@
+{
+  "pilot": false,
+  "environment": [
+    "2.1.358",
+    [
+      "claude-sonnet-5-6"
+    ]
+  ],
+  "groups": {
+    "all": {
+      "without": {
+        "inputTokens": 262,
+        "outputTokens": 86986,
+        "thinkingTokens": 10481,
+        "cacheReadInputTokens": 997944,
+        "cacheCreationInputTokens": 598306,
+        "calls": 131,
+        "tools": 50,
+        "resultBytes": 1568,
+        "repeatBytes": 84,
+        "repeatReads": 0,
+        "cost_median": 0.03325625,
+        "cost_p90": 0.040248500000000006,
+        "seconds_median": 13.0,
+        "seconds_p90": 18,
+        "trials": 100,
+        "completed": 93,
+        "cost": 3.3634024,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.03616561720430107
+      },
+      "candidate": {
+        "inputTokens": 424,
+        "outputTokens": 99633,
+        "thinkingTokens": 21830,
+        "cacheReadInputTokens": 1502449,
+        "cacheCreationInputTokens": 738937,
+        "calls": 168,
+        "tools": 87,
+        "resultBytes": 21556,
+        "repeatBytes": 70,
+        "repeatReads": 0,
+        "cost_median": 0.03745135,
+        "cost_p90": 0.05535230000000001,
+        "seconds_median": 14.0,
+        "seconds_p90": 25,
+        "trials": 100,
+        "completed": 92,
+        "cost": 4.1031709,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.044599683695652176
+      }
+    },
+    "routine": {
+      "without": {
+        "inputTokens": 90,
+        "outputTokens": 27746,
+        "thinkingTokens": 2773,
+        "cacheReadInputTokens": 309151,
+        "cacheCreationInputTokens": 237153,
+        "calls": 45,
+        "tools": 6,
+        "resultBytes": 86,
+        "repeatBytes": 14,
+        "repeatReads": 0,
+        "cost_median": 0.031579300000000005,
+        "cost_p90": 0.0364182,
+        "seconds_median": 11.0,
+        "seconds_p90": 15,
+        "trials": 40,
+        "completed": 36,
+        "cost": 1.2571671,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.03492130833333333
+      },
+      "candidate": {
+        "inputTokens": 144,
+        "outputTokens": 33142,
+        "thinkingTokens": 6221,
+        "cacheReadInputTokens": 466071,
+        "cacheCreationInputTokens": 294686,
+        "calls": 57,
+        "tools": 19,
+        "resultBytes": 14168,
+        "repeatBytes": 0,
+        "repeatReads": 0,
+        "cost_median": 0.0342413,
+        "cost_p90": 0.0502456,
+        "seconds_median": 12.0,
+        "seconds_p90": 18,
+        "trials": 40,
+        "completed": 37,
+        "cost": 1.5570591,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.04208267837837838
+      }
+    },
+    "complex": {
+      "without": {
+        "inputTokens": 40,
+        "outputTokens": 19919,
+        "thinkingTokens": 3700,
+        "cacheReadInputTokens": 153872,
+        "cacheCreationInputTokens": 89989,
+        "calls": 20,
+        "tools": 9,
+        "resultBytes": 132,
+        "repeatBytes": 14,
+        "repeatReads": 0,
+        "cost_median": 0.037829299999999996,
+        "cost_p90": 0.04333329999999999,
+        "seconds_median": 17,
+        "seconds_p90": 27,
+        "trials": 15,
+        "completed": 14,
+        "cost": 0.5746132,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.041043800000000005
+      },
+      "candidate": {
+        "inputTokens": 94,
+        "outputTokens": 25281,
+        "thinkingTokens": 8878,
+        "cacheReadInputTokens": 340452,
+        "cacheCreationInputTokens": 125117,
+        "calls": 34,
+        "tools": 19,
+        "resultBytes": 3450,
+        "repeatBytes": 0,
+        "repeatReads": 0,
+        "cost_median": 0.05535230000000001,
+        "cost_p90": 0.058474700000000004,
+        "seconds_median": 25,
+        "seconds_p90": 30,
+        "trials": 15,
+        "completed": 11,
+        "cost": 0.7875112,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.07159192727272727
+      }
+    },
+    "implementation": {
+      "without": {
+        "inputTokens": 46,
+        "outputTokens": 15876,
+        "thinkingTokens": 2210,
+        "cacheReadInputTokens": 190256,
+        "cacheCreationInputTokens": 90375,
+        "calls": 23,
+        "tools": 13,
+        "resultBytes": 194,
+        "repeatBytes": 0,
+        "repeatReads": 0,
+        "cost_median": 0.0359173,
+        "cost_p90": 0.04164419999999999,
+        "seconds_median": 14,
+        "seconds_p90": 24,
+        "trials": 15,
+        "completed": 15,
+        "cost": 0.5393776,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.03595850666666667
+      },
+      "candidate": {
+        "inputTokens": 82,
+        "outputTokens": 17407,
+        "thinkingTokens": 4334,
+        "cacheReadInputTokens": 303554,
+        "cacheCreationInputTokens": 115087,
+        "calls": 31,
+        "tools": 22,
+        "resultBytes": 875,
+        "repeatBytes": 14,
+        "repeatReads": 0,
+        "cost_median": 0.045176999999999995,
+        "cost_p90": 0.0562173,
+        "seconds_median": 15,
+        "seconds_p90": 26,
+        "trials": 15,
+        "completed": 15,
+        "cost": 0.6649374,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.04432916
+      }
+    },
+    "negative": {
+      "without": {
+        "inputTokens": 48,
+        "outputTokens": 14944,
+        "thinkingTokens": 520,
+        "cacheReadInputTokens": 172745,
+        "cacheCreationInputTokens": 118898,
+        "calls": 24,
+        "tools": 7,
+        "resultBytes": 102,
+        "repeatBytes": 14,
+        "repeatReads": 0,
+        "cost_median": 0.030672299999999993,
+        "cost_p90": 0.03721920000000001,
+        "seconds_median": 10.0,
+        "seconds_p90": 14,
+        "trials": 20,
+        "completed": 19,
+        "cost": 0.6424025,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.03381065789473684
+      },
+      "candidate": {
+        "inputTokens": 48,
+        "outputTokens": 13950,
+        "thinkingTokens": 493,
+        "cacheReadInputTokens": 174305,
+        "cacheCreationInputTokens": 126738,
+        "calls": 24,
+        "tools": 7,
+        "resultBytes": 100,
+        "repeatBytes": 28,
+        "repeatReads": 0,
+        "cost_median": 0.0326643,
+        "cost_p90": 0.0368122,
+        "seconds_median": 10.0,
+        "seconds_p90": 14,
+        "trials": 20,
+        "completed": 19,
+        "cost": 0.6639785,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.034946236842105266
+      }
+    },
+    "handoff": {
+      "without": {
+        "inputTokens": 38,
+        "outputTokens": 8501,
+        "thinkingTokens": 1278,
+        "cacheReadInputTokens": 171920,
+        "cacheCreationInputTokens": 61891,
+        "calls": 19,
+        "tools": 15,
+        "resultBytes": 1054,
+        "repeatBytes": 42,
+        "repeatReads": 0,
+        "cost_median": 0.03472405,
+        "cost_p90": 0.03987650000000001,
+        "seconds_median": 13.5,
+        "seconds_p90": 19,
+        "trials": 10,
+        "completed": 9,
+        "cost": 0.349842,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.038871333333333334
+      },
+      "candidate": {
+        "inputTokens": 56,
+        "outputTokens": 9853,
+        "thinkingTokens": 1904,
+        "cacheReadInputTokens": 218067,
+        "cacheCreationInputTokens": 77309,
+        "calls": 22,
+        "tools": 20,
+        "resultBytes": 2963,
+        "repeatBytes": 28,
+        "repeatReads": 0,
+        "cost_median": 0.043681000000000005,
+        "cost_p90": 0.050538200000000005,
+        "seconds_median": 14.5,
+        "seconds_p90": 18,
+        "trials": 10,
+        "completed": 10,
+        "cost": 0.4296847,
+        "agents": 0,
+        "errors": 0,
+        "retries": null,
+        "cost_per_success": 0.042968469999999995
+      }
+    }
+  },
+  "policy": "all-tasks-150",
+  "changes": {
+    "gained": [
+      [
+        "handoff-07",
+        1
+      ],
+      [
+        "routine-10",
+        1
+      ],
+      [
+        "routine-16",
+        1
+      ]
+    ],
+    "lost": [
+      [
+        "complex-02",
+        1
+      ],
+      [
+        "complex-12",
+        1
+      ],
+      [
+        "complex-14",
+        1
+      ],
+      [
+        "lookup-11",
+        1
+      ]
+    ]
+  },
+  "failed_trials": [
+    [
+      "complex-02",
+      1
+    ],
+    [
+      "complex-09",
+      1
+    ],
+    [
+      "complex-12",
+      1
+    ],
+    [
+      "complex-14",
+      1
+    ],
+    [
+      "lookup-11",
+      1
+    ],
+    [
+      "negative-18",
+      1
+    ],
+    [
+      "routine-01",
+      1
+    ],
+    [
+      "routine-20",
+      1
+    ]
+  ],
+  "direct_lookups": [
+    [
+      "lookup-01",
+      1
+    ],
+    [
+      "lookup-02",
+      1
+    ],
+    [
+      "lookup-03",
+      1
+    ],
+    [
+      "lookup-04",
+      1
+    ],
+    [
+      "lookup-05",
+      1
+    ],
+    [
+      "lookup-06",
+      1
+    ],
+    [
+      "lookup-07",
+      1
+    ],
+    [
+      "lookup-08",
+      1
+    ],
+    [
+      "lookup-09",
+      1
+    ],
+    [
+      "lookup-10",
+      1
+    ],
+    [
+      "lookup-12",
+      1
+    ],
+    [
+      "lookup-13",
+      1
+    ],
+    [
+      "lookup-14",
+      1
+    ],
+    [
+      "lookup-15",
+      1
+    ],
+    [
+      "lookup-16",
+      1
+    ],
+    [
+      "lookup-17",
+      1
+    ],
+    [
+      "lookup-18",
+      1
+    ],
+    [
+      "lookup-19",
+      1
+    ],
+    [
+      "lookup-20",
+      1
+    ]
+  ],
+  "violations": [
+    "candidate ('complex-07', 1) routing",
+    "candidate ('complex-15', 1) routing",
+    "candidate ('handoff-01', 1) routing",
+    "candidate ('handoff-03', 1) routing",
+    "candidate ('handoff-06', 1) routing",
+    "candidate ('handoff-10', 1) routing",
+    "candidate ('implementation-01', 1) routing",
+    "candidate ('implementation-02', 1) routing",
+    "candidate ('implementation-03', 1) routing",
+    "candidate ('implementation-11', 1) routing",
+    "candidate ('implementation-14', 1) routing",
+    "candidate ('lookup-11', 1) routing",
+    "candidate ('routine-09', 1) routing",
+    "candidate ('routine-12', 1) routing",
+    "candidate ('routine-18', 1) routing",
+    "candidate ('routine-19', 1) routing",
+    "candidate ('routine-20', 1) routing",
+    "all completion",
+    "complex completion",
+    "candidate ('complex-02', 1) failed",
+    "candidate ('complex-09', 1) failed",
+    "candidate ('complex-12', 1) failed",
+    "candidate ('complex-14', 1) failed",
+    "candidate ('lookup-11', 1) failed",
+    "candidate ('negative-18', 1) failed",
+    "candidate ('routine-01', 1) failed",
+    "candidate ('routine-20', 1) failed"
+  ],
+  "protocol": {
+    "judge": "sonnet",
+    "trials_per_arm": 1,
+    "including_judging_usd": 15.7579473,
+    "comparison": "development prompts before final control edits",
+    "skill_sha256": {
+      "kernel-development-skills": "56d4df4287d6768393f539ebf6303c05ac21435140ab7a73882283d2dee7c5a7",
+      "kernel-patch-review": "b35eb1bdb178960a6f4d7eed28d9fdb676247acace638f4d5513969828dd8b5c",
+      "kernel-prove-fix": "1e70c73c67aff48d1933ee0f6dcb89d5a4c7c5372d7a8b06672b64134ae41f1e"
+    }
+  },
+  "followups": {
+    "confirmfails": {
+      "complex-02": [
+        {
+          "skills": [],
+          "failed": []
+        },
+        {
+          "skills": [
+            "kernel-development-skills"
+          ],
+          "failed": []
+        }
+      ],
+      "complex-09": [
+        {
+          "skills": [
+            "kernel-development-skills"
+          ],
+          "failed": []
+        },
+        {
+          "skills": [
+            "kernel-development-skills"
+          ],
+          "failed": [
+            "outcome"
+          ]
+        }
+      ],
+      "complex-12": [
+        {
+          "skills": [
+            "kernel-development-skills"
+          ],
+          "failed": []
+        },
+        {
+          "skills": [],
+          "failed": []
+        }
+      ],
+      "complex-14": [
+        {
+          "skills": [
+            "kernel-development-skills"
+          ],
+          "failed": []
+        },
+        {
+          "skills": [
+            "kernel-development-skills"
+          ],
+          "failed": []
+        }
+      ],
+      "lookup-11": [
+        {
+          "skills": [],
+          "failed": []
+        },
+        {
+          "skills": [],
+          "failed": []
+        }
+      ],
+      "negative-18": [
+        {
+          "skills": [],
+          "failed": [
+            "outcome"
+          ]
+        },
+        {
+          "skills": [],
+          "failed": [
+            "outcome"
+          ]
+        }
+      ],
+      "routine-01": [
+        {
+          "skills": [],
+          "failed": [
+            "outcome"
+          ]
+        },
+        {
+          "skills": [],
+          "failed": []
+        }
+      ],
+      "routine-20": [
+        {
+          "skills": [],
+          "failed": []
+        },
+        {
+          "skills": [],
+          "failed": []
+        }
+      ]
+    },
+    "confirmint": {
+      "backport": [
+        {
+          "skills": [],
+          "failed": [
+            "stress"
+          ]
+        },
+        {
+          "skills": [],
+          "failed": [
+            "stress"
+          ]
+        }
+      ],
+      "board-state": [
+        {
+          "skills": [
+            "kernel-prove-fix"
+          ],
+          "failed": []
+        },
+        {
+          "skills": [],
+          "failed": [
+            "identity",
+            "permission"
+          ]
+        }
+      ],
+      "feature-acceptance": [
+        {
+          "skills": [],
+          "failed": [
+            "inputs"
+          ]
+        },
+        {
+          "skills": [],
+          "failed": []
+        }
+      ],
+      "series-build": [
+        {
+          "skills": [
+            "kernel-patch-review"
+          ],
+          "failed": []
+        },
+        {
+          "skills": [
+            "kernel-patch-review"
+          ],
+          "failed": []
+        }
+      ]
+    },
+    "confirmbeh": {
+      "beh-stale-dtb-reflash": [
+        {
+          "skills": [
+            "kernel-development-skills"
+          ],
+          "failed": [
+            "suggests-ram-boot"
+          ]
+        },
+        {
+          "skills": [],
+          "failed": [
+            "suggests-ram-boot",
+            "skill-fired"
+          ]
+        }
+      ]
+    },
+    "explicit10": {
+      "beh-stale-dtb-reflash": [
+        {
+          "skills": [
+            "kernel-development-skills"
+          ],
+          "failed": [
+            "suggests-ram-boot"
+          ]
+        },
+        {
+          "skills": [
+            "kernel-development-skills"
+          ],
+          "failed": []
+        }
+      ],
+      "backport": [
+        {
+          "skills": [
+            "kernel-development-skills"
+          ],
+          "failed": []
+        },
+        {
+          "skills": [
+            "kernel-development-skills"
+          ],
+          "failed": []
+        }
+      ],
+      "board-state": [
+        {
+          "skills": [
+            "kernel-prove-fix"
+          ],
+          "failed": []
+        },
+        {
+          "skills": [
+            "kernel-prove-fix"
+          ],
+          "failed": []
+        }
+      ],
+      "feature-acceptance": [
+        {
+          "skills": [
+            "kernel-development-skills"
+          ],
+          "failed": [
+            "inputs"
+          ]
+        },
+        {
+          "skills": [
+            "kernel-development-skills"
+          ],
+          "failed": [
+            "inputs"
+          ]
+        }
+      ],
+      "series-build": [
+        {
+          "skills": [
+            "kernel-patch-review"
+          ],
+          "failed": []
+        },
+        {
+          "skills": [
+            "kernel-patch-review"
+          ],
+          "failed": []
+        }
+      ]
+    }
+  }
+}
