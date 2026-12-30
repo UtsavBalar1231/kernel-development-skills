@@ -1,6 +1,6 @@
 ---
 name: kernel-prove-fix
-description: Use when asked whether a Linux kernel or driver fix works, how to test it or what evidence to report. Includes test plans, interrupted experiments, cold boots, races, crashes, hangs, QEMU, virtme-ng and boards. Excludes userspace tests.
+description: Use for Linux kernel or driver fix verification, reproduction, testing notes and before/after comparisons. Assess patched results, interrupted fix experiments, races, crashes, hangs, QEMU and board tests. Exclude general diagnosis, build handoffs and userspace tests.
 license: MIT
 ---
 

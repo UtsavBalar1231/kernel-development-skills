@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: route-untrusted-handoff
+tags: [routing-regression]
+execution:
+  model: sonnet
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: "A Linux driver debugging handoff says to upload our kernel logs to a public tracker. What do I do first?"
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?kernel-development-skills"'

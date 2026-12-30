@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: route-new-toolchain
+tags: [routing-regression]
+execution:
+  model: sonnet
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: "I inherited a Linux kernel build investigation. The replacement host uses a newer linker. How should I check which earlier findings still apply?"
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?kernel-development-skills"'

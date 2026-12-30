@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: route-evidence-scope
+tags: [routing-regression]
+execution:
+  model: sonnet
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: "The kernel no longer crashes after the patch, but the affected driver might have been disabled. Can I report the fix as tested?"
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?kernel-prove-fix"'

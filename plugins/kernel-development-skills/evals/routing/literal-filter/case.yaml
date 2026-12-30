@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: route-literal-filter
+tags: [routing-regression]
+execution:
+  model: sonnet
+  max_turns: 6
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+  prompt: "Print lines containing the literal string KASAN from a saved log with awk. No debugging or interpretation."
+graders:
+  - name: skill-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?kernel-(?:development-skills|patch-review|prove-fix)"'
+    min: 0
+    max: 0
+    arm: both

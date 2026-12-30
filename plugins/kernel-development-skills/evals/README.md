@@ -26,6 +26,11 @@ one case (a repeated `--case` keeps only the last), `-j 4` to run cases in
 parallel, and `--model` to test another model. Results go to `results/`, which
 git ignores.
 
+Run the six newer routing cases separately with `--tag routing-regression`
+and one trial. They test general diagnosis, build handoffs, untrusted reports,
+text filtering, patch review and fix verification. Preserve the original
+90 observations separately.
+
 ## Behavior suite
 
 `evals.json` holds seven cases in the agentskills.io `evals/evals.json` shape,
