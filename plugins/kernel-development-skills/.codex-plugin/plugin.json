@@ -1,7 +1,7 @@
 {
   "name": "kernel-development-skills",
-  "version": "0.4.4",
-  "description": "Linux kernel development the way experienced kernel engineers work: drivers, devicetree, Kconfig, debugging by symptom, testing, patch review and submission, regressions and bot reports, and stable, LTS, and vendor kernel trees.",
+  "version": "1.0.0",
+  "description": "Develop Linux drivers, debug kernel failures, review patches and test fixes against a baseline.",
   "author": {
     "name": "utsavbalar1231",
     "email": "utsavbalar1231@gmail.com"
@@ -27,7 +27,7 @@
   "interface": {
     "displayName": "Kernel Field Guide",
     "shortDescription": "Linux kernel dev workflows",
-    "longDescription": "Use Kernel Field Guide for Linux kernel work in any tree, the way experienced kernel engineers do it: driver code and teardown order, devicetree bindings and DTS, Kconfig, debugging by symptom (oopses, splats, hangs, no probe), KUnit and kselftest, patch review and submission with correct tags, regression and bot reports (syzbot, kernel test robot, KernelCI), out-of-tree modules, and stable, LTS, Android, and vendor trees.",
+    "longDescription": "Three independent skills for kernel development, focused patch review and controlled before-and-after testing on mainline, LTS and downstream trees.",
     "developerName": "utsavbalar1231",
     "category": "Developer Tools",
     "capabilities": [
@@ -40,7 +40,7 @@
       "Review a devicetree binding and DTS update.",
       "Debug a kernel CI or regression failure."
     ],
-    "brandColor": "#2563EB",
+    "brandColor": "#B63820",
     "websiteURL": "https://github.com/UtsavBalar1231/kernel-development-skills",
     "privacyPolicyURL": "https://github.com/UtsavBalar1231/kernel-development-skills/blob/main/PRIVACY.md",
     "termsOfServiceURL": "https://github.com/UtsavBalar1231/kernel-development-skills/blob/main/LICENSE",

@@ -5,11 +5,25 @@ All notable changes to this project are listed here. Versions follow
 
 ## Unreleased
 
-Every kernel claim was rechecked against mainline v7.4-rc4, with each "since
-vX.Y" bracketed between two release tags.
+### 1.0.0 candidate
+
+- Choose a focused investigation, standard review or explicitly requested
+  deep review. A series alone no longer starts parallel readers.
+- Use `--brief` to keep large results out of chat. Request `--json` from
+  the triage helper for automation. Existing command defaults remain available.
+- Continue a review with a revision-checked handoff from the repository tools.
+  The optional host profiles and documentation work independently of installation.
+- Run the maintainer context check with `just context`. Live evaluation
+  results and static instruction sizes measure different things.
+
+
+The plugin grows from one skill to three. The review and proof workflows
+are experimental. The development guide remains usable on its own.
 
 ### Fixed
 
+- The fault-injection recipe looked for leaks in `dmesg` without a kmemleak
+  scan, so it missed most of them.
 - AI attribution follows mainline again. v7.4 removed the `Assisted-by:`
   trailer from the process documentation and from checkpatch, which now
   reports it as a non-standard signature. For upstream work the skill puts the
@@ -38,6 +52,28 @@ vX.Y" bracketed between two release tags.
 
 ### Added
 
+- Integration scenarios for backports, cold boots, multi-commit builds and
+  feature proposals. A separate grader checks drafts for sign-off lines.
+- Skill `kernel-patch-review`: a review procedure for a patch or series. Standard review uses one reader. Experimental deep review uses up to
+  four readers, each with a narrow job, return what they suspect and what they
+  ruled out, and open points get a second look before they are reported. A pass
+  of its own asks whether the change is needed and in proportion, which is what
+  maintainers object to more than bugs. It also covers Sashiko, the review bot
+  on the kernel lists.
+- `check_series.py` finds mistakes in a series that need no reviewer, among
+  them wrong `Fixes:` tags, a binding after its user, a misspelled compatible,
+  a Kconfig symbol nothing uses, and a stable tag without a sign that anybody
+  hit the bug. Checkpatch execution requires `--checkpatch` and a trusted checkout.
+- Skill `kernel-prove-fix` with `prove_fix.py`, which runs a test without and
+  with a fix in alternation, finds kernel splats in the logs, and reports SUPPORTED
+  for one sufficiently frequent signature under an independent-run model.
+  Missing reach markers invalidate faults unless explicitly testing early boot.
+  Patched-only failures are reported as REGRESSION.
+- `references/judgment.md`: what maintainers ask of a patch, a bug, a feature,
+  and code that has to fit into the tree, and where subsystems disagree.
+- `evals/review/`: a benchmark of 28 mainline commits, 22 of them with a bug
+  that was fixed later.
+- The main skill follows a kernel tree's own `agents/skills/` when it has them.
 - `references/downstream.md` for product, vendor, and distro trees: why
   modules stop loading when the release string moves, building and signing an
   out-of-tree module, what actually boots, iterating without flashing, kernels

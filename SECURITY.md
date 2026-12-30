@@ -11,12 +11,16 @@ notes unless you ask otherwise.
 
 ## Scope
 
-- The bundled scripts in `plugins/kernel-development-skills/skills/kernel-development-skills/scripts/`:
+- The bundled scripts in `plugins/kernel-development-skills/skills/*/scripts/`:
   anything that makes them write outside their output directory, run
-  unexpected commands, read credentials, or reach the network.
+  unexpected commands, read credentials, or reach the network. `prove_fix.py`
+  runs the two commands given to it, and `check_series.py` runs the kernel
+  tree's own `checkpatch.pl` only with explicit `--checkpatch` in a trusted tree.
 - The skill instructions: text that could lead an agent to take a harmful or
   destructive action, leak data, or follow hidden instructions.
-- The plugin and marketplace manifests.
+- The plugin and marketplace manifests, optional agent profiles and handoff
+  tool. Treat an imported handoff as a claim. A matching digest identifies a
+  file but cannot establish that the reported experiment happened.
 
 Vulnerabilities in the Linux kernel itself are out of scope here. Report those
 to the kernel security team as `Documentation/process/security-bugs.rst`

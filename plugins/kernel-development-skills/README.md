@@ -1,25 +1,13 @@
 # Kernel Field Guide
 
-An Agent Skill that gives coding agents the working habits of experienced Linux
-kernel engineers. It covers driver code and teardown order, devicetree bindings
-and DTS, Kconfig, debugging by symptom, KUnit and kselftest, patch review and
-submission with correct tags, regression and bot reports, out-of-tree modules,
-and stable, LTS, Android, and vendor trees. Guidance that changed between
-kernel releases is marked "since vX.Y", so it holds on older trees too.
+Three independent skills for Linux kernel development. Start your agent in a
+trusted kernel tree and give it a concrete question and a revision to inspect.
 
-The agent loads the short `SKILL.md` first and opens one of twelve reference
-files only when the task needs it. Three local Python scripts triage changed
-paths, flag deprecated driver APIs, and index a tree's `Documentation/`.
-
-## Example prompts
-
-- "My I2C temperature sensor never probes on this board. Find out why."
-- "Review this driver patch before I send it: check teardown order, locking,
-  and the commit tags."
-- "syzbot reported a use-after-free in my driver. Help me reproduce it, fix it,
-  and draft the `#syz test` reply for me to send."
-- "Our out-of-tree module stopped loading after the kernel update: `version
-  magic ... should be ...`. Find out why."
+| Skill | Example request |
+| --- | --- |
+| `kernel-development-skills` | “My I2C device stopped probing. Compare the running devicetree with the DTS change before touching the driver.” |
+| `kernel-patch-review` | “Review HEAD~3..HEAD. Trace the error paths and tell me which intermediate commits still need a build.” |
+| `kernel-prove-fix` | “Run the same test before and after this fix. Reject any run that never reached the trigger.” |
 
 ## Install
 
@@ -28,15 +16,24 @@ claude plugin marketplace add UtsavBalar1231/kernel-development-skills
 claude plugin install kernel-development-skills@kernel-development-skills
 ```
 
-Other harnesses (Codex, Copilot, Cursor, Gemini CLI, and more) are covered in
-the repository README:
-https://github.com/UtsavBalar1231/kernel-development-skills
+See the [repository guide](https://github.com/UtsavBalar1231/kernel-development-skills#install)
+for other agents and single-skill installs. Keep the scripts and references
+beside their skill when copying a directory manually. The helpers require
+Python 3.9 or newer. The trial runner uses a POSIX shell.
 
-## Data and network use
+## Keep the investigation focused
 
-The skill collects nothing and makes no network calls. The scripts read only
-the kernel tree you point them at; see `PRIVACY.md` in the repository.
+Ask for one symbol, one path or one symptom first. Review starts with one
+reviewer. Explicit deep review can use up to four readers when your host
+permits delegation. Use `--brief` with the triage, API, series or proof helper
+for a short result. Keep full test logs locally for follow-up.
+
+The skills have no telemetry. Your agent's provider may receive tool output.
+Only run reviewed test commands and trusted helpers. They can access files
+and the network. Commands and logs from the trial runner may contain private
+information. See the [privacy guide](https://github.com/UtsavBalar1231/kernel-development-skills/blob/main/PRIVACY.md).
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [LICENSE](LICENSE). The review benchmark includes
+[Apache-2.0 material](evals/review/README.md).
