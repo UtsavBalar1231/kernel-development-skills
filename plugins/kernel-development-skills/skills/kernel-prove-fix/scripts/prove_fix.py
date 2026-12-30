@@ -265,6 +265,9 @@ def parse_args() -> argparse.Namespace:
     output.add_argument("--brief", action="store_true", help="print a compact summary")
     output.add_argument("--json", action="store_true", help="print only the summary object on stdout")
     args = parser.parse_args()
+    for flag, command in (("--before", args.before), ("--after", args.after)):
+        if not command.strip():
+            parser.error(f"{flag} requires a nonempty command")
     if args.early_boot and not (args.reached and args.expect):
         parser.error("--early-boot requires --reached and --expect")
     if args.runs < 1:
@@ -274,7 +277,10 @@ def parse_args() -> argparse.Namespace:
 
     def regex(flag: str, pattern: str) -> re.Pattern:
         try:
-            return re.compile(pattern, re.MULTILINE)
+            compiled = re.compile(pattern, re.MULTILINE)
+            if not pattern.strip() or compiled.search("") is not None:
+                parser.error(f"{flag} must require nonempty evidence")
+            return compiled
         except re.error as exc:
             parser.error(f"invalid regex for {flag}: {pattern!r}: {exc}")
 

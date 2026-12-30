@@ -257,6 +257,17 @@ class VerdictTest(ProveCase):
             self.assertLessEqual(prove_fix.luck(hits, 5, needed), 0.05)
             self.assertGreater(prove_fix.luck(hits, 5, needed - 1), 0.05)
 
+    def test_blank_arguments_cannot_prove_a_fix(self) -> None:
+        for flag in ("--before", "--after", "--pass-marker", "--reached", "--expect", "--fault", "--ignore"):
+            values = ("", "  ") if flag in ("--before", "--after") else ("", "  ", ".*")
+            for value in values:
+                with self.subTest(flag=flag, value=value):
+                    result = self.run_script("--before", FAIL, "--after", PASS, flag, value,
+                                             "--out", "unused")
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn(flag, result.stderr)
+                    self.assertFalse((self.tmp / "unused").exists())
+
     def test_invalid(self) -> None:
         code, summary = self.prove(FAIL, "exit 125")
         self.assertEqual((code, summary["verdict"]), (2, "INVALID"))
