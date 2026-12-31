@@ -1,6 +1,6 @@
 # Kernel Field Guide
 
-Kernel Field Guide v1.0.0 adds three Linux kernel skills to your coding agent.
+Kernel Field Guide v1.0.1 adds three Linux kernel skills to your coding agent.
 Ask why a device never probed, get a review of a patch series, or check whether
 your test actually exercised a fix.
 
@@ -43,6 +43,9 @@ conversation, type `$` and look for `kernel-prove-fix`. To install only
 that skill, replace `-s '*'` with `-s kernel-prove-fix` in the command.
 
 [Setup for Copilot, Cursor, Gemini CLI, OpenCode and other agents](adapters/major-agent-setup.md)
+
+Ask in plain language. If another kernel skill takes over in Codex,
+see [automatic selection](adapters/major-agent-setup.md#automatic-selection).
 
 ## Try it without a kernel build
 

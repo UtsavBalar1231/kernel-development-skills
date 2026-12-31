@@ -2,7 +2,7 @@
 
 [Install](#install-the-skills) · [Features](features.md) · [Review](#the-tip-builds-does-every-commit) · [Test](#can-the-test-catch-the-bug) · [Usage and cost](usage.md) · [GitHub](https://github.com/UtsavBalar1231/kernel-development-skills)
 
-Kernel Field Guide v1.0.0 helps you trace driver failures, review patches
+Kernel Field Guide v1.0.1 helps you trace driver failures, review patches
 and test fixes. Start with the sample logs or open your own kernel tree.
 
 [Try the example without a kernel build](#which-test-result-can-i-cite)

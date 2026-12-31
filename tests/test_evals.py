@@ -20,6 +20,17 @@ EVALS = Path(__file__).resolve().parents[1] / "plugins/kernel-development-skills
 
 
 class EvalTest(unittest.TestCase):
+    def test_codex_routing_metadata(self) -> None:
+        rule = (EVALS.parents[2] / "adapters/codex/kernel-routing.txt").read_text()
+        for name in ("kernel-development-skills", "kernel-patch-review", "kernel-prove-fix"):
+            with self.subTest(skill=name):
+                skill = EVALS.parent / "skills" / name
+                metadata = (skill / "agents/openai.yaml").read_text()
+                self.assertRegex(metadata, r"(?m)^policy:\n +allow_implicit_invocation: true$")
+                self.assertIn(f"${name} ", metadata)
+                self.assertIn(f"`{name}`", rule)
+                self.assertNotIn("disable-model-invocation: true", (skill / "SKILL.md").read_text())
+
     def test_store_is_outside_plugin(self) -> None:
         default = runpy.run_path(str(EVALS / "review/make_cases.py"))["default_store"]
         with patch.dict(os.environ, XDG_CACHE_HOME="cache"):

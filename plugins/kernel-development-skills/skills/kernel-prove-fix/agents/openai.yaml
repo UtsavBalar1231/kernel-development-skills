@@ -1,0 +1,6 @@
+interface:
+  display_name: "Kernel Fix Verification"
+  short_description: "Check a kernel fix against a failing baseline"
+  default_prompt: "Use $kernel-prove-fix to compare the baseline and patched logs and flag any invalid runs."
+policy:
+  allow_implicit_invocation: true

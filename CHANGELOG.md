@@ -3,6 +3,12 @@
 All notable changes to this project are listed here. Versions follow
 [semantic versioning](https://semver.org/).
 
+## 1.0.1
+
+- Declare automatic selection for all three Codex skills and distinguish
+  their names and example prompts in the picker.
+- Provide a routing rule for projects with overlapping kernel skills.
+
 ## 1.0.0 (2026-12-31)
 
 Kernel Field Guide now ships three independent skills. The original

@@ -10,7 +10,7 @@
       "name": "kernel-development-skills",
       "source": "./plugins/kernel-development-skills",
       "description": "Develop Linux drivers, debug kernel failures, review patches and test fixes against a baseline.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "utsavbalar1231",
         "email": "utsavbalar1231@gmail.com"

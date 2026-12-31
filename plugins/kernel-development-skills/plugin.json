@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "kernel-development-skills",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Develop Linux drivers, debug kernel failures, review patches and test fixes against a baseline.",
   "author": {
     "name": "utsavbalar1231",

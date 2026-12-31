@@ -1,0 +1,6 @@
+interface:
+  display_name: "Kernel Patch Review"
+  short_description: "Review Linux patches and series for defects"
+  default_prompt: "Use $kernel-patch-review to review the latest Linux kernel commit for bugs and explain the trigger."
+policy:
+  allow_implicit_invocation: true

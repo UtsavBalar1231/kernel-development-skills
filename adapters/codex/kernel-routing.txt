@@ -1,0 +1,7 @@
+## Linux kernel work
+
+For Linux kernel requests, read the matching installed skill before answering.
+Use `kernel-patch-review` to assess proposed changes, `kernel-prove-fix` to
+check a fix or compare trials, and `kernel-development-skills` for development,
+debugging and upstreaming. Reserve overlapping board skills for project-specific
+guidance. Skip kernel skills for userspace and text processing alone.

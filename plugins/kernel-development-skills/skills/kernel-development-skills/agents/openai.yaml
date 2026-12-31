@@ -1,4 +1,6 @@
 interface:
   display_name: "Kernel Field Guide"
-  short_description: "Linux kernel dev workflows"
-  default_prompt: "Use $kernel-development-skills to plan and verify a Linux kernel driver or device-tree change."
+  short_description: "Develop and debug Linux drivers and kernel builds"
+  default_prompt: "Use $kernel-development-skills to trace the first failure in this Linux kernel build or boot log."
+policy:
+  allow_implicit_invocation: true

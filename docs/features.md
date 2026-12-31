@@ -2,7 +2,7 @@
 
 [Getting started](index.md) · [Usage and cost](usage.md) · [GitHub](https://github.com/UtsavBalar1231/kernel-development-skills)
 
-Kernel Field Guide v1.0.0 includes three skills. You can use each on its
+Kernel Field Guide v1.0.1 includes three skills. You can use each on its
 own or follow one issue from the first error to a tested fix.
 
 ## Trace a failure

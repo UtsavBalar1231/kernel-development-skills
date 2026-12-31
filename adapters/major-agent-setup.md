@@ -229,9 +229,22 @@ applies the `interface` block from `.codex-plugin/plugin.json` on top. Skills
 load from `skills/`. The CLI has no validate subcommand. Use the Codex
 helper scripts listed in [the validation instructions](../AGENTS.md#validation).
 
-The skill's `agents/openai.yaml` holds Codex UI metadata. Set
-`policy.allow_implicit_invocation: false` in it to allow only explicit
-`$kernel-development-skills` invocation.
+### Automatic selection
+
+Ask in plain language. Each skill permits automatic selection. Codex CLI
+[uses skill names and paths by default](https://learn.chatgpt.com/docs/build-skills#skill-descriptions-in-codex-cli).
+A second kernel skill can compete for the same question.
+
+If another skill takes over, merge the [routing rule](codex/kernel-routing.txt)
+into the trusted kernel checkout's `AGENTS.md`, or into `~/.codex/AGENTS.md`
+for all projects. Keep existing instructions. Installation never edits either
+file. Remove the rule if you uninstall the skills.
+
+Start a new session. Try the three `auto-` and three `negative-` prompts in
+[the smoke checks](smoke.tsv) without naming a skill. Verify the successful
+`SKILL.md` read for each positive case and no kernel skill reads for the
+negative cases. Test the native plugin with the normal client configuration.
+Using `--ignore-user-config` can hide installed plugins.
 
 ## GitHub Copilot
 

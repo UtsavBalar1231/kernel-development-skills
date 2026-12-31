@@ -3,7 +3,7 @@ name: kernel-development-skills
 description: Use before answering Linux kernel development, debugging or upstreaming questions, including short requests, diagnostic experiments and build or test handoffs. Covers drivers, BSPs, device trees, boot images, Kconfig, modules, crashes, syzbot, KUnit, sysfs ABI, backports and patch submission. Includes Yocto, Buildroot and Kleaf kernel builds. Exclude userspace, log processing scripts and MCU firmware.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Kernel field guide
