@@ -10,6 +10,8 @@ your test actually exercised a fix.
 | Review a change before posting | `kernel-patch-review` | A commit range or patch and its base |
 | Check a fix | `kernel-prove-fix` | The failure signature and logs from both builds |
 
+[Explore the features and example prompts](docs/features.md)
+
 ## Install
 
 Choose one method for your agent. You can try the example below in an

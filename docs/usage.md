@@ -1,6 +1,6 @@
 # Usage and cost
 
-[Getting started](index.md) · [Limit context](#keep-logs-local) · [Check cost](#check-session-cost) · [GitHub](https://github.com/UtsavBalar1231/kernel-development-skills)
+[Getting started](index.md) · [Features](features.md) · [Limit context](#keep-logs-local) · [Check cost](#check-session-cost) · [GitHub](https://github.com/UtsavBalar1231/kernel-development-skills)
 
 Kernel Field Guide v1.0.0 starts a review with one reader. Ask for a second
 opinion when you have a specific concern to check.
