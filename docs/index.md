@@ -171,9 +171,9 @@ For a backport, identify the original fix, inspect prerequisite commits and
 trace the old target's error paths. A clean cherry-pick tells you only that the
 patch applied.
 
-Start with one reviewer. Request a [deep
-review](usage.md#ask-for-the-smallest-useful-check) for an independent check of
-a specific concern, such as a race during removal.
+Start with one reviewer. Request a
+[deep review](usage.md#ask-for-the-smallest-useful-check) for an independent
+check of a specific concern, such as a race during removal.
 
 ## Can the test catch the bug?
 
