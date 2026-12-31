@@ -1,7 +1,7 @@
 # Kernel Field Guide
 
-Three skills help your coding agent work in a Linux kernel tree. Ask why
-a device never probed, get a review of a patch series, or check whether
+Kernel Field Guide v1.0.0 adds three Linux kernel skills to your coding agent.
+Ask why a device never probed, get a review of a patch series, or check whether
 your test actually exercised a fix.
 
 | What you want to do | Skill | What to give it |
@@ -9,8 +9,6 @@ your test actually exercised a fix.
 | Trace a driver or build failure | `kernel-development-skills` | The revision, first error and relevant config or DTS |
 | Review a change before posting | `kernel-patch-review` | A commit range or patch and its base |
 | Check a fix | `kernel-prove-fix` | The failure signature and logs from both builds |
-
-Review and fix verification are experimental in v1.
 
 ## Install
 

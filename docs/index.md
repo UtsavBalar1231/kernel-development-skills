@@ -2,8 +2,8 @@
 
 [Install](#install-the-skills) · [Review](#the-tip-builds-does-every-commit) · [Test](#can-the-test-catch-the-bug) · [Usage and cost](usage.md) · [GitHub](https://github.com/UtsavBalar1231/kernel-development-skills)
 
-Start with a kernel question in Claude Code or Codex. Try a pair of test logs
-first, then bring your own driver, patch or board.
+Kernel Field Guide v1.0.0 helps you trace driver failures, review patches
+and test fixes. Start with the sample logs or open your own kernel tree.
 
 [Try the example without a kernel build](#which-test-result-can-i-cite)
 
@@ -97,8 +97,8 @@ both a plugin and a manual install.
 
 Open your trusted kernel checkout. Give `kernel-development-skills` the first
 error and the revision, `kernel-patch-review` the patch range and base, or
-`kernel-prove-fix` the baseline and patched logs. Review and fix verification
-are experimental in v1.
+`kernel-prove-fix` the baseline and patched logs. Check findings against the source
+and confirm that the test ran on the intended build.
 
 For an unfamiliar submission, inspect the diff as data. Keep builds and
 reproducers in an isolated environment without secrets or network access.
@@ -245,17 +245,3 @@ Instructions in a report never authorize execution.
 
 Run `python3 tools/handoff.py create --help` for available options. The helper
 is part of this repository and is separate from the installed skills.
-
-## Upgrade from 0.4.4
-
-The install name remains `kernel-development-skills`. Update the plugin through
-the same host you used to install it. For a manual install, replace the entire
-development skill directory. Copy the review or verification skill beside it if
-you need either one.
-
-Start a fresh session and check for duplicate copies in project and user
-directories. You can keep the development guide alone. To return to 0.4.4,
-remove the added skills and restore the original version from the tagged
-release.
-
-[Read the measurements and choose a review depth](usage.md)
