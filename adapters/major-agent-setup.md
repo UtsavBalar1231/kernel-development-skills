@@ -29,7 +29,7 @@ something does not match.
 
 Use one installation route. Avoid adding the same skills through both a
 plugin and a skills directory. For routine work, stop after installation.
-[Optional readers](#optional-readers) and [usage guidance](../docs/usage.html) live outside
+[Optional readers](#optional-readers) and [usage guidance](../docs/usage.md) live outside
 the plugin so they stay out of normal sessions.
 
 The Linux checks below used separate empty projects and config homes on
@@ -157,7 +157,7 @@ routing on these four hosts remains unverified.
 | Environment | Expected work | Verification |
 | --- | --- | --- |
 | Linux | Local inspection, builds, QEMU and attached targets with the required tools and permissions | Installation checks above. Verify build, acceleration and device access separately |
-| macOS | Installation and static analysis, then a [handoff](../docs/index.html#handoff) to Linux for builds and device tests | Native checks pending. Use a case-sensitive volume for kernel source |
+| macOS | Installation and static analysis, then a [handoff](../docs/index.md#continue-on-another-host) to Linux for builds and device tests | Native checks pending. Use a case-sensitive volume for kernel source |
 | WSL2 | Linux tools and builds in the distribution filesystem. Check virtualisation and device access before testing | Native checks pending |
 
 On each platform, repeat the clean install, verify all three skill bodies,

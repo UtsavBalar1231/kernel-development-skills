@@ -95,10 +95,11 @@ or newer. Review commands before running them on a build host or board.
 
 ## Guides
 
-- [Getting started](docs/index.html) covers probe failures, series review
-  and a local test you can run without QEMU. Open `docs/index.html` in
-  your browser from a checkout to read it offline.
-- [Usage and cost](docs/usage.html) explains what adds context and when
+[Read the documentation site](https://utsavbalar1231.github.io/kernel-development-skills/)
+
+- [Getting started](docs/index.md) covers probe failures, series review
+  and a local test you can run without QEMU.
+- [Usage and cost](docs/usage.md) explains what adds context and when
   to ask for a deeper review.
 - [Contributing](CONTRIBUTING.md) covers development and validation.
 

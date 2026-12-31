@@ -1,0 +1,7 @@
+title: Kernel Field Guide
+description: Linux kernel development, patch review and fix verification in Claude Code and Codex.
+theme: jekyll-theme-primer
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
